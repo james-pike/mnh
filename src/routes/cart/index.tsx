@@ -93,7 +93,8 @@ export default component$(() => {
   const empPhone = useSignal("");
   const empDept = useSignal("");
   // Electrical ships every order to one fixed address (lib/lineup.ts).
-  const fixedShip = loginType.value === "electrical" ? ELECTRICAL_SHIP_TO : null;
+  // Kit site: the orderer enters their own ship-to address (no fixed address).
+  const fixedShip = null as typeof ELECTRICAL_SHIP_TO | null;
   const empProvince = useSignal(fixedShip?.province ?? "");
   const empAddress1 = useSignal(fixedShip?.address1 ?? "");
   const empCity = useSignal(fixedShip?.city ?? "");

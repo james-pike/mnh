@@ -26,20 +26,20 @@ export const allProducts = [
   },
   {
     "sku": "MNK-2",
-    "name": "Cut-Resistant Work Gloves - Black",
+    "name": "Watson 369 Stealth Phantom Cut Resistant Gloves - Grey",
     "category": "Safety",
-    "sizes": "S - 2XL",
+    "sizes": "XS - 2XL",
     "badge": "",
     "colors": [
-      "#1a1a18"
+      "#6e6e6e"
     ],
     "price": 0,
-    "img": "/kit/gloves.svg",
+    "img": "/kit/watson-369-stealth-phantom.webp",
     "imgs": [
-      "/kit/gloves.svg"
+      "/kit/watson-369-stealth-phantom.webp"
     ],
-    "material": "Placeholder — HPPE shell, nitrile-coated palm",
-    "details": "Placeholder product, ANSI A4 cut level, Touchscreen-compatible fingertips",
+    "material": "13-gauge HPPE/glass/steel seamless knit shell, lightweight polyurethane-coated palm",
+    "details": "ANSI/ISEA 105 Cut A4, Abrasion 6, Puncture 4, EN 388 4X43D, Touchscreen compatible fingertips, Ergonomically formed, Snug-fitting knit wrist, #369",
     "portals": [
       "electrical"
     ]

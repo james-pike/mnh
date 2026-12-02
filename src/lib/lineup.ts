@@ -54,7 +54,7 @@ export const isSkuInLineup = (
 export const ELECTRICAL_FIXED_QTY: Record<string, number> = {
   // Modern Niagara kit site — PLACEHOLDER products and quantities.
   "MNK-1": 1, // Viking 6125O 5-Point Tear Away Safety Vest
-  "MNK-2": 3, // Cut-Resistant Work Gloves (pairs)
+  "MNK-2": 3, // Watson 369 Stealth Phantom gloves (pairs)
   "MNK-3": 2, // Anti-Fog Safety Glasses
   "MNK-4": 1, // Flexfit Embroidered Cap
 };
@@ -62,8 +62,8 @@ export const ELECTRICAL_FIXED_QTY: Record<string, number> = {
 export const hidesPrices = (loginType: string | null | undefined): boolean =>
   loginType === "tech" || loginType === "electrical";
 /** Logins that check out without a PO number. */
-export const poOptional = (loginType: string | null | undefined): boolean =>
-  loginType === "electrical";
+// Kit site: a PO number is required on every order.
+export const poOptional = (_loginType: string | null | undefined): boolean => false;
 /** Fixed order quantity for a SKU on this login, or null when it's free. */
 export const fixedQtyFor = (loginType: string | null | undefined, sku: string | undefined): number | null =>
   loginType === "electrical" && sku ? ELECTRICAL_FIXED_QTY[sku] ?? null : null;

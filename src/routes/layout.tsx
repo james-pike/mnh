@@ -21,7 +21,7 @@ import { allProducts, colorName, categoryLabel } from "./apparel/products";
 import { getGiftCard, giftContribution, deductGiftCard, isDemoGiftCode } from "../lib/giftcards";
 import { sortColorsWhiteLast } from "./apparel/utils";
 import { CATEGORY_ICONS } from "../lib/categories";
-import { isSkuInLineup, portalCatKey, hidesPrices, poOptional, fixedQtyFor, kitMissing, ELECTRICAL_SHIP_TO, ELECTRICAL_SKUS, ELECTRICAL_SUMMARY_ORDER } from "../lib/lineup";
+import { isSkuInLineup, portalCatKey, hidesPrices, poOptional, fixedQtyFor, kitMissing, ELECTRICAL_SKUS, ELECTRICAL_SUMMARY_ORDER } from "../lib/lineup";
 import { sendConfirmationEmail } from "../lib/orders";
 import type { OrderEmailData, PaymentMethod } from "../lib/orders";
 import { createCheckoutSession } from "../lib/stripe";
@@ -203,13 +203,6 @@ export const useSubmitOrder = routeAction$(
     for (const it of items as { sku?: string; quantity: number }[]) {
       const fq = fixedQtyFor(lt, it.sku);
       if (fq) it.quantity = fq;
-    }
-    // Electrical always ships to its one fixed address, whatever was sent.
-    if (lt === "electrical") {
-      employee.province = ELECTRICAL_SHIP_TO.province;
-      employee.address1 = ELECTRICAL_SHIP_TO.address1;
-      employee.city = ELECTRICAL_SHIP_TO.city;
-      employee.postal = ELECTRICAL_SHIP_TO.postal;
     }
     // ...and it must be the whole kit: all four items.
     const missingKit = kitMissing(lt, (items as { sku?: string }[]).map((i) => i.sku));
