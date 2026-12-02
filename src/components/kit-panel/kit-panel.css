@@ -1905,17 +1905,19 @@ html body .checkout-page--electrical .checkout-modal__shipto { background-color:
    white, so the tab is white too, rising out of it). */
 .kit-card__brand { position: absolute; left: 0; bottom: 0; z-index: 2; background: #ffffff !important; }
 
-/* Kit site checkout, desktop: order summary 38.2% / order details 61.8% of
-   the card (golden ratio), and the fields stretch to fill the details column (two equal field
+/* Kit site checkout, desktop: order summary 45% / order details 55% of the
+   card, and the fields stretch to fill the details column (two equal field
    columns) instead of staying a fixed 190px. The footer (Place Order) and error
    line stay aligned with the fields. The card grid's column gap is 8px. */
 @media (min-width: 1025px) {
   html body .checkout-page.checkout-page--electrical:not(.checkout-page--gift) .cart-drawer__details-step {
-    grid-template-columns: minmax(0, 38.2fr) minmax(0, 61.8fr) !important;
+    grid-template-columns: minmax(0, 45fr) minmax(0, 55fr) !important;
   }
+  /* Fields capped (~225px each) like the other stores' checkouts, rather than
+     stretching across the whole details column. */
   html body .checkout-page.checkout-page--electrical:not(.checkout-page--gift) .cart-drawer__details-step > .checkout-modal__form,
   html body .checkout-page.checkout-page--electrical:not(.checkout-page--gift) .cart-drawer__details-step > .checkout-modal__pay {
-    max-width: none !important;
+    max-width: 562px !important;
     padding-right: 40px !important;
   }
   html body .checkout-page.checkout-page--electrical:not(.checkout-page--gift) .cart-drawer__details-step > .checkout-modal__form {
@@ -1945,7 +1947,7 @@ html body .checkout-page--electrical .checkout-modal__shipto { background-color:
   }
   html body .checkout-page.checkout-page--electrical:not(.checkout-page--gift) .cart-drawer__footer,
   html body .checkout-page.checkout-page--electrical:not(.checkout-page--gift) .cart-drawer__error:not(.cart-drawer__kit-note) {
-    padding-left: calc((100% - 8px) * 0.382 + 8px + 40px) !important;
+    padding-left: calc((100% - 8px) * 0.45 + 8px + 40px) !important;
   }
 }
 
@@ -1953,3 +1955,35 @@ html body .checkout-page--electrical .checkout-modal__shipto { background-color:
    being clipped when the side panel is narrow (smaller or zoomed-in windows). */
 .mn-brand-panel__contact a { text-align: center; }
 @media (max-width: 1300px) { .mn-brand-panel__contact a { font-size: 0.88em; } }
+
+/* Kit site checkout, short desktop windows (small laptops, or zoomed in): the
+   same layout with tighter vertical spacing, so the whole form and the Place
+   Order button fit above the footer line without an inner scrollbar. */
+@media (min-width: 1025px) and (max-height: 880px) {
+  html body .checkout-page.checkout-page--electrical:not(.checkout-page--gift) .checkout-back-kit { padding-top: 8px !important; padding-bottom: 0 !important; }
+  html body .checkout-page.checkout-page--electrical:not(.checkout-page--gift) .cart-drawer__details-step > .cart-drawer__summary { padding-top: 12px !important; padding-bottom: 4px !important; }
+  html body .checkout-page.checkout-page--electrical:not(.checkout-page--gift) .cart-drawer__details-step > .checkout-modal__form { padding-top: 12px !important; padding-bottom: 4px !important; }
+  html body .checkout-page.checkout-page--electrical:not(.checkout-page--gift) .cart-drawer__details-step > .checkout-modal__pay { padding-top: 10px !important; padding-bottom: 4px !important; }
+  html body .checkout-page.checkout-page--electrical:not(.checkout-page--gift) .cart-drawer__footer { padding-top: 8px !important; padding-bottom: 14px !important; }
+}
+@media (min-width: 1025px) and (max-height: 740px) {
+  html body .checkout-page.checkout-page--electrical:not(.checkout-page--gift) .checkout-modal__field { margin-bottom: 6px !important; }
+  html body .checkout-page.checkout-page--electrical:not(.checkout-page--gift) .checkout-modal__field input,
+  html body .checkout-page.checkout-page--electrical:not(.checkout-page--gift) .checkout-modal__field select { height: 36px !important; min-height: 36px !important; }
+  html body .checkout-page.checkout-page--electrical:not(.checkout-page--gift) .gift-line { padding-top: 6px !important; padding-bottom: 6px !important; }
+}
+
+/* Kit checkout: "Back to Safety Kit" sits in the header on desktop (just right
+   of the side panel); tablets and phones keep it inside the checkout card. */
+.site-header__back-kit { display: none; }
+@media (min-width: 1025px) {
+  html body .site-header .site-header__back-kit {
+    display: inline-flex; align-items: center; gap: 6px;
+    position: absolute; top: 50%; transform: translateY(-50%);
+    left: calc(var(--mn-panel-r, 320px) + 24px);
+    font-size: 0.95rem; color: #2e698e; text-decoration: none; white-space: nowrap; z-index: 2;
+  }
+  html body .site-header .site-header__back-kit:hover { text-decoration: underline; }
+  html body .site-header .site-header__inner { position: relative; }
+  html body .checkout-page.checkout-page--electrical .checkout-back-kit { display: none !important; }
+}

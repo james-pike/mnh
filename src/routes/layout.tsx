@@ -1542,6 +1542,14 @@ export default component$(() => {
             <Link href="/" class={loc.url.pathname === "/" ? "active" : ""}>{t("nav.home", locale.value)}</Link>
             <Link href="/" class={(!loc.url.pathname.startsWith("/privacy") && !/^\/(checkout|cart)\b/.test(loc.url.pathname)) ? "active" : ""}>{loginType.value === "tech" ? t("cat.Work Wear", locale.value) : t(loginType.value === "gift" ? "nav.milestone" : "nav.apparel", locale.value)}</Link>
           </nav>
+          {/* Kit checkout, desktop: "Back to Safety Kit" lives in the header
+              (to the right of the side panel) instead of inside the card. */}
+          {loginType.value === "electrical" && isCheckout.value && (
+            <Link href="/" class="site-header__back-kit">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+              <span>{t("cart.backtokit", locale.value)}</span>
+            </Link>
+          )}
           <nav class="site-header__nav">
             {showSearch.value && (
               <button class="site-header__search-btn" onClick$={[
