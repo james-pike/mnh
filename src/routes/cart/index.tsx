@@ -445,9 +445,20 @@ export default component$(() => {
       // Extra space goes in as bottom padding (not min-height), so the Place
       // Order button stays right under the form instead of sinking to the bottom.
       card.style.paddingBottom = "";
+      card.style.maxHeight = "";
+      card.style.overflowY = "";
       if (window.innerWidth <= 1024) return;
-      const extra = Math.round(overlay.getBoundingClientRect().bottom - card.getBoundingClientRect().bottom);
-      if (extra > 0) card.style.setProperty("padding-bottom", `${extra}px`, "important");
+      const limit = overlay.getBoundingClientRect().bottom;
+      const extra = Math.round(limit - card.getBoundingClientRect().bottom);
+      if (extra > 0) {
+        card.style.setProperty("padding-bottom", `${extra}px`, "important");
+      } else if (extra < 0) {
+        // Short or zoomed-in window: the content is taller than the space above
+        // the footer line, so cap the card at the line and scroll inside it,
+        // rather than letting it hang below the footer.
+        card.style.setProperty("max-height", `${Math.round(limit - card.getBoundingClientRect().top)}px`, "important");
+        card.style.setProperty("overflow-y", "auto", "important");
+      }
     };
     fit();
     const raf = requestAnimationFrame(fit);

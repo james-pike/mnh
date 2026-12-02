@@ -1948,3 +1948,8 @@ html body .checkout-page--electrical .checkout-modal__shipto { background-color:
     padding-left: calc((100% - 8px) * 0.382 + 8px + 40px) !important;
   }
 }
+
+/* The contact email (longer on this domain) wraps after the "@" instead of
+   being clipped when the side panel is narrow (smaller or zoomed-in windows). */
+.mn-brand-panel__contact a { text-align: center; }
+@media (max-width: 1300px) { .mn-brand-panel__contact a { font-size: 0.88em; } }

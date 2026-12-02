@@ -436,7 +436,7 @@ export const ElectricalBrandPanel = component$(() => {
     <div class="mn-brand-panel__contact">
       <div class="mn-brand-panel__contact-main">
         <span class="mn-brand-panel__contact-label">Contact</span>
-        <a href="mailto:info@modernniagaraapparel.ca">info@modernniagaraapparel.ca</a>
+        <a href="mailto:info@modernniagaraapparel.ca">info@<wbr />modernniagaraapparel.ca</a>
       </div>
       {/* The footer (and its language button) is hidden where this panel shows,
           so the panel carries the language switch — it triggers the footer's
