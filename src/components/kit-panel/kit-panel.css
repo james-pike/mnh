@@ -1904,3 +1904,47 @@ html body .checkout-page--electrical .checkout-modal__shipto { background-color:
 /* Brand tab above the title (the product-card brand style; the kit card body is
    white, so the tab is white too, rising out of it). */
 .kit-card__brand { position: absolute; left: 0; bottom: 0; z-index: 2; background: #ffffff !important; }
+
+/* Kit site checkout, desktop: order summary 38.2% / order details 61.8% of
+   the card (golden ratio), and the fields stretch to fill the details column (two equal field
+   columns) instead of staying a fixed 190px. The footer (Place Order) and error
+   line stay aligned with the fields. The card grid's column gap is 8px. */
+@media (min-width: 1025px) {
+  html body .checkout-page.checkout-page--electrical:not(.checkout-page--gift) .cart-drawer__details-step {
+    grid-template-columns: minmax(0, 38.2fr) minmax(0, 61.8fr) !important;
+  }
+  html body .checkout-page.checkout-page--electrical:not(.checkout-page--gift) .cart-drawer__details-step > .checkout-modal__form,
+  html body .checkout-page.checkout-page--electrical:not(.checkout-page--gift) .cart-drawer__details-step > .checkout-modal__pay {
+    max-width: none !important;
+    padding-right: 40px !important;
+  }
+  html body .checkout-page.checkout-page--electrical:not(.checkout-page--gift) .cart-drawer__details-step > .checkout-modal__form {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+  }
+  html body .checkout-page.checkout-page--electrical:not(.checkout-page--gift) .checkout-modal__row {
+    width: auto !important;
+    min-width: 0 !important;
+  }
+  html body .checkout-page.checkout-page--electrical:not(.checkout-page--gift) .checkout-modal__field {
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+  html body .checkout-page.checkout-page--electrical:not(.checkout-page--gift) .checkout-modal__field input,
+  html body .checkout-page.checkout-page--electrical:not(.checkout-page--gift) .checkout-modal__field select {
+    width: 100% !important;
+  }
+  /* PO: the same width as one field column (the form's field gap is 32px). */
+  html body .checkout-page.checkout-page--electrical:not(.checkout-page--gift) .checkout-modal__pay .checkout-modal__field {
+    width: calc((100% - 32px) / 2) !important;
+    max-width: none !important;
+    flex: 0 0 auto !important;
+  }
+  html body .checkout-page.checkout-page--electrical:not(.checkout-page--gift) .checkout-modal__pay .checkout-modal__field input {
+    max-width: none !important;
+  }
+  html body .checkout-page.checkout-page--electrical:not(.checkout-page--gift) .cart-drawer__footer,
+  html body .checkout-page.checkout-page--electrical:not(.checkout-page--gift) .cart-drawer__error:not(.cart-drawer__kit-note) {
+    padding-left: calc((100% - 8px) * 0.382 + 8px + 40px) !important;
+  }
+}
