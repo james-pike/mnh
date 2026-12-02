@@ -1987,3 +1987,53 @@ html body .checkout-page--electrical .checkout-modal__shipto { background-color:
   html body .site-header .site-header__inner { position: relative; }
   html body .checkout-page.checkout-page--electrical .checkout-back-kit { display: none !important; }
 }
+
+/* Kit checkout, desktop: one spacing system for both columns.
+   - 32px from the card edges and 32px either side of the divider (the grid gap
+     is removed so the divider is the exact column boundary);
+   - the same 14px gap under both section titles (ORDER SUMMARY / ORDER DETAILS);
+   - Place Order and the header's "Back to Safety Kit" line up with the content. */
+@media (min-width: 1025px) {
+  html body .checkout-page.checkout-page--electrical:not(.checkout-page--gift) .cart-drawer__details-step { column-gap: 0 !important; }
+  html body .checkout-page.checkout-page--electrical:not(.checkout-page--gift) .cart-drawer__details-step > .cart-drawer__summary {
+    padding-left: 32px !important; padding-right: 32px !important;
+  }
+  html body .checkout-page.checkout-page--electrical:not(.checkout-page--gift) .cart-drawer__details-step > .checkout-modal__form,
+  html body .checkout-page.checkout-page--electrical:not(.checkout-page--gift) .cart-drawer__details-step > .checkout-modal__pay {
+    padding-left: 32px !important; padding-right: 32px !important;
+    max-width: 546px !important; /* 32 + 2 x ~225px fields + 32px field gap + 32 */
+  }
+  html body .checkout-page.checkout-page--electrical:not(.checkout-page--gift) .cart-drawer__summary .cart-drawer__checkout-title,
+  html body .checkout-page.checkout-page--electrical:not(.checkout-page--gift) .checkout-modal__form > .checkout-modal__form-title {
+    margin-top: 0 !important; margin-bottom: 14px !important;
+  }
+  html body .checkout-page.checkout-page--electrical:not(.checkout-page--gift) .cart-drawer__footer,
+  html body .checkout-page.checkout-page--electrical:not(.checkout-page--gift) .cart-drawer__error:not(.cart-drawer__kit-note) {
+    padding-left: calc(45% + 32px) !important;
+  }
+  html body .site-header .site-header__back-kit { left: calc(var(--mn-panel-r, 320px) + 10px + 32px) !important; }
+}
+
+/* Kit checkout, desktop: content scaled up slightly (~8%) in both columns. */
+@media (min-width: 1025px) {
+  html body .checkout-page.checkout-page--electrical:not(.checkout-page--gift) .cart-drawer__summary .gift-line__img,
+  html body .checkout-page.checkout-page--electrical:not(.checkout-page--gift) .cart-drawer__summary .gift-line__img img { width: 62px !important; height: 62px !important; }
+  html body .checkout-page.checkout-page--electrical:not(.checkout-page--gift) .cart-drawer__summary .gift-line__name { font-size: 18.4px !important; }
+  html body .checkout-page.checkout-page--electrical:not(.checkout-page--gift) .cart-drawer__summary .gift-line__meta { font-size: 16.2px !important; }
+  html body .checkout-page.checkout-page--electrical:not(.checkout-page--gift) .cart-drawer__summary .gift-line__fixed-qty { font-size: 16px !important; }
+  html body .checkout-page.checkout-page--electrical:not(.checkout-page--gift) .checkout-modal__field label { font-size: 13.8px !important; }
+  html body .checkout-page.checkout-page--electrical:not(.checkout-page--gift) .checkout-modal__field input,
+  html body .checkout-page.checkout-page--electrical:not(.checkout-page--gift) .checkout-modal__field select { font-size: 16.8px !important; height: 44px !important; min-height: 44px !important; }
+  html body .checkout-page.checkout-page--electrical:not(.checkout-page--gift) .cart-drawer__details-step > .checkout-modal__form,
+  html body .checkout-page.checkout-page--electrical:not(.checkout-page--gift) .cart-drawer__details-step > .checkout-modal__pay { max-width: 578px !important; } /* fields ~241px */
+}
+/* Very short windows keep the compact field height (see the max-height: 740px rules). */
+@media (min-width: 1025px) and (max-height: 740px) {
+  html body .checkout-page.checkout-page--electrical:not(.checkout-page--gift) .checkout-modal__field input,
+  html body .checkout-page.checkout-page--electrical:not(.checkout-page--gift) .checkout-modal__field select { height: 38px !important; min-height: 38px !important; }
+  html body .checkout-page.checkout-page--electrical:not(.checkout-page--gift) .cart-drawer__summary .gift-line__img,
+  html body .checkout-page.checkout-page--electrical:not(.checkout-page--gift) .cart-drawer__summary .gift-line__img img { width: 52px !important; height: 52px !important; }
+  html body .checkout-page.checkout-page--electrical:not(.checkout-page--gift) .cart-drawer__summary .gift-line__name { font-size: 17.1px !important; }
+  html body .checkout-page.checkout-page--electrical:not(.checkout-page--gift) .cart-drawer__footer { padding-bottom: 6px !important; }
+  html body .checkout-page.checkout-page--electrical:not(.checkout-page--gift) .cart-drawer__details-step > .checkout-modal__pay { padding-top: 6px !important; }
+}
