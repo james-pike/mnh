@@ -424,21 +424,9 @@ export const ElectricalBrandPanel = component$(() => {
   });
   return (
   <aside class="mn-brand-panel" aria-label={L(locale.value, "Modern Niagara Electrical", "Modern Niagara Électricité")}>
-    <div class="mn-brand-panel__lockup">
-      <svg class="mn-brand-panel__mark" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <polygon points="50,50 50,0 100,0" fill="#ffe2a6" />
-        <polygon points="50,50 100,0 100,50" fill="#ae1f2a" />
-        <polygon points="50,50 100,50 100,100" fill="#d43950" />
-        <polygon points="50,50 100,100 50,100" fill="#9ec069" />
-        <polygon points="50,50 50,100 0,100" fill="#7fa244" />
-        <polygon points="50,50 0,100 0,50" fill="#4689b3" />
-        <polygon points="50,50 0,50 0,0" fill="#31759c" />
-        <polygon points="50,50 0,0 50,0" fill="#ffd25b" />
-      </svg>
-      <div class="mn-brand-panel__words">
-        <span class="mn-brand-panel__w1">MODERN NIAGARA</span>
-        <span class="mn-brand-panel__w3">{L(locale.value, "APPAREL", "VÊTEMENTS")}</span>
-      </div>
+    <div class="mn-brand-panel__lockup mnk-lockup mnk-lockup--stacked">
+      <img class="mnk-logo" src="/logos/mn-logo-dark.png" width="496" height="169" alt="Modern Niagara" />
+      <span class="mnk-sub">{L(locale.value, "APPAREL", "VÊTEMENTS")}</span>
     </div>
     <p class="mn-brand-panel__portal">{L(locale.value, "Safety Kit", "Ensemble de sécurité")}</p>
     {/* One line with dots on desktop; two per line on wide tablets. */}

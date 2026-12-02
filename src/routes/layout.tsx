@@ -1395,21 +1395,8 @@ export default component$(() => {
           taken down again. */}
       <div class="mobile-coming-soon" role="dialog" aria-label="Under maintenance">
         <div class="mobile-coming-soon__inner">
-          <div class="mobile-coming-soon__brand brand-cluster">
-            <svg class="brand-cluster__mark" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-              <polygon points="50,50 50,0 100,0" fill="#ffe2a6" />
-              <polygon points="50,50 100,0 100,50" fill="#ae1f2a" />
-              <polygon points="50,50 100,50 100,100" fill="#d43950" />
-              <polygon points="50,50 100,100 50,100" fill="#9ec069" />
-              <polygon points="50,50 50,100 0,100" fill="#7fa244" />
-              <polygon points="50,50 0,100 0,50" fill="#4689b3" />
-              <polygon points="50,50 0,50 0,0" fill="#31759c" />
-              <polygon points="50,50 0,0 50,0" fill="#ffd25b" />
-            </svg>
-            <div class="brand-cluster__words">
-              <span class="brand-cluster__word">MODERN NIAGARA</span>
-              <span class="brand-cluster__word brand-cluster__word--muted">{t("logo.apparel", locale.value).toUpperCase()}</span>
-            </div>
+          <div class="mobile-coming-soon__brand brand-cluster mnk-lockup">
+            <img class="mnk-logo" src="/logos/mn-logo-white.png" width="496" height="169" alt="Modern Niagara" /><span class="mnk-sub">{t("logo.apparel", locale.value).toUpperCase()}</span>
           </div>
           <h1 class="mobile-coming-soon__title">Mobile &amp; Tablet<br />Coming Soon</h1>
         </div>
@@ -1445,21 +1432,8 @@ export default component$(() => {
                   <span>{locale.value === "en" ? "FR" : "EN"}</span>
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg>
                 </button>
-                <div class="login-card__brand brand-cluster">
-                  <svg class="brand-cluster__mark" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                    <polygon points="50,50 50,0 100,0" fill="#ffe2a6" />
-                    <polygon points="50,50 100,0 100,50" fill="#ae1f2a" />
-                    <polygon points="50,50 100,50 100,100" fill="#d43950" />
-                    <polygon points="50,50 100,100 50,100" fill="#9ec069" />
-                    <polygon points="50,50 50,100 0,100" fill="#7fa244" />
-                    <polygon points="50,50 0,100 0,50" fill="#4689b3" />
-                    <polygon points="50,50 0,50 0,0" fill="#31759c" />
-                    <polygon points="50,50 0,0 50,0" fill="#ffd25b" />
-                  </svg>
-                  <div class="brand-cluster__words">
-                    <span class="brand-cluster__word">MODERN NIAGARA</span>
-                    <span class="brand-cluster__word brand-cluster__word--muted">{t("logo.apparel", locale.value).toUpperCase()}</span>
-                  </div>
+                <div class="login-card__brand brand-cluster mnk-lockup">
+                  <img class="mnk-logo" src="/logos/mn-logo-white.png" width="496" height="169" alt="Modern Niagara" /><span class="mnk-sub">{t("logo.apparel", locale.value).toUpperCase()}</span>
                 </div>
                 </div>
                 <Form
@@ -1554,7 +1528,7 @@ export default component$(() => {
         <div class="site-header__inner">
           <Link
             href="/"
-            class="site-header__logo brand-cluster brand-cluster--small"
+            class="site-header__logo brand-cluster brand-cluster--small mnk-lockup"
             onClick$={(e) => {
               // Already on the catalog home: clicking the logo resets the active
               // collection back to "All" (rather than a no-op navigation to the
@@ -1566,20 +1540,7 @@ export default component$(() => {
               }
             }}
           >
-            <svg class="brand-cluster__mark" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-              <polygon points="50,50 50,0 100,0" fill="#ffe2a6" />
-              <polygon points="50,50 100,0 100,50" fill="#ae1f2a" />
-              <polygon points="50,50 100,50 100,100" fill="#d43950" />
-              <polygon points="50,50 100,100 50,100" fill="#9ec069" />
-              <polygon points="50,50 50,100 0,100" fill="#7fa244" />
-              <polygon points="50,50 0,100 0,50" fill="#4689b3" />
-              <polygon points="50,50 0,50 0,0" fill="#31759c" />
-              <polygon points="50,50 0,0 50,0" fill="#ffd25b" />
-            </svg>
-            <div class="brand-cluster__words">
-              <span class="brand-cluster__word">MODERN NIAGARA</span>
-              <span class="brand-cluster__word brand-cluster__word--muted">{t("logo.apparel", locale.value).toUpperCase()}</span>
-            </div>
+            <img class="mnk-logo" src="/logos/mn-logo-dark.png" width="496" height="169" alt="Modern Niagara" /><span class="mnk-sub">{t("logo.apparel", locale.value).toUpperCase()}</span>
           </Link>
           <nav class="site-header__categories">
             <Link href="/" class={loc.url.pathname === "/" ? "active" : ""}>{t("nav.home", locale.value)}</Link>
@@ -1941,17 +1902,7 @@ export default component$(() => {
 
       <footer class="site-footer">
         <div class="site-footer__inner">
-          <div class={`site-footer__brand brand-cluster${loginType.value === "gift" ? " site-footer__brand--gift" : ""}`}>
-            <svg class="brand-cluster__mark" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-              <polygon points="50,50 50,0 100,0" fill="#ffe2a6" />
-              <polygon points="50,50 100,0 100,50" fill="#ae1f2a" />
-              <polygon points="50,50 100,50 100,100" fill="#d43950" />
-              <polygon points="50,50 100,100 50,100" fill="#9ec069" />
-              <polygon points="50,50 50,100 0,100" fill="#7fa244" />
-              <polygon points="50,50 0,100 0,50" fill="#4689b3" />
-              <polygon points="50,50 0,50 0,0" fill="#31759c" />
-              <polygon points="50,50 0,0 50,0" fill="#ffd25b" />
-            </svg>
+          <div class={`site-footer__brand brand-cluster mnk-lockup${loginType.value === "gift" ? " site-footer__brand--gift" : ""}`}>
             {/* Milestone Awards: the mark stays; the wordmark text becomes the program name. */}
             {loginType.value === "gift" ? (
               <>
@@ -1972,10 +1923,7 @@ export default component$(() => {
                 </span>
               </>
             ) : (
-            <div class="brand-cluster__words">
-              <span class="brand-cluster__word">MODERN NIAGARA</span>
-              <span class="brand-cluster__word brand-cluster__word--muted">{t("logo.apparel", locale.value).toUpperCase()}</span>
-            </div>
+            <><img class="mnk-logo" src="/logos/mn-logo-dark.png" width="496" height="169" alt="Modern Niagara" /><span class="mnk-sub">{t("logo.apparel", locale.value).toUpperCase()}</span></>
             )}
           </div>
           <div class="site-footer__col">
