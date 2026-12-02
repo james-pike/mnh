@@ -36,7 +36,7 @@ const PICKS: Record<string, Pick> = {
 // Short labels for the bar ("3 gloves").
 const SHORT: Record<string, string> = { "MNK-1": "vests", "MNK-2": "gloves", "MNK-3": "glasses", "MNK-5": "helmet" };
 // Order of the bar's kit list.
-const BAR_ORDER = ["MNK-1", "MNK-2", "MNK-3", "MNK-5"];
+const BAR_ORDER = ["MNK-1", "MNK-2", "MNK-5", "MNK-3"];
 
 type KitSel = { size?: string; fit?: string; waist?: string; length?: string };
 
@@ -431,7 +431,7 @@ export const ElectricalBrandPanel = component$(() => {
     <p class="mn-brand-panel__portal">{L(locale.value, "Safety Kit", "Ensemble de sécurité")}</p>
     {/* One line with dots on desktop; two per line on wide tablets. */}
     <p class="mn-brand-panel__kit">
-      <span>2 vests</span><span>3 gloves</span><span>2 glasses</span><span>1 helmet</span>
+      <span>2 vests</span><span>3 gloves</span><span>1 helmet</span><span>2 glasses</span>
     </p>
     <div class="mn-brand-panel__contact">
       <div class="mn-brand-panel__contact-main">

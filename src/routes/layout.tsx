@@ -2107,7 +2107,7 @@ export default component$(() => {
                 </div>
                 {kitMissing(loginType.value, cart.items.map((i: any) => i.sku)).length > 0 && (
                   <div class="cart-drawer__error cart-drawer__kit-note" role="status">
-                    {locale.value === "fr" ? "Chaque commande comprend l’ensemble complet (2 vests, 3 gloves, 2 glasses, 1 helmet). Il manque : " : "Every order is the full kit (2 vests, 3 gloves, 2 glasses, 1 helmet). Still to add: "}{kitMissing(loginType.value, cart.items.map((i: any) => i.sku)).join(", ")}.
+                    {locale.value === "fr" ? "Chaque commande comprend l’ensemble complet (2 vests, 3 gloves, 1 helmet, 2 glasses). Il manque : " : "Every order is the full kit (2 vests, 3 gloves, 1 helmet, 2 glasses). Still to add: "}{kitMissing(loginType.value, cart.items.map((i: any) => i.sku)).join(", ")}.
                   </div>
                 )}
                 <div class="cart-drawer__footer">

@@ -10,7 +10,7 @@ import { isSafetyProduct } from "./hvac";
 // then drop its SKU in here.
 // Display order: T-Shirts, Sweaters, Pants, Headwear (desktop moves the pants
 // second with CSS — see kit-panel.css).
-export const ELECTRICAL_SKUS: string[] = ["MNK-1", "MNK-2", "MNK-3", "MNK-5"];
+export const ELECTRICAL_SKUS: string[] = ["MNK-1", "MNK-2", "MNK-5", "MNK-3"];
 export const ELECTRICAL_SKU_SET = new Set(ELECTRICAL_SKUS);
 
 // Gift-ONLY products (portals ∋ "gift" but not "service") stay out of the Service
@@ -95,4 +95,4 @@ export const ELECTRICAL_SHIP_TO = {
   postal: "L4H 4S6",
 };
 /** Electrical order-summary order: shirts, pants, hoodie, cap. */
-export const ELECTRICAL_SUMMARY_ORDER = ["MNK-1", "MNK-2", "MNK-3", "MNK-5"];
+export const ELECTRICAL_SUMMARY_ORDER = ["MNK-1", "MNK-2", "MNK-5", "MNK-3"];
