@@ -4,7 +4,7 @@ import type { RequestHandler } from "@builder.io/qwik-city";
 // the login gate) — whatever page the button was pressed on. A plain form POST
 // to this address, so it works the same from every page (incl. /checkout/).
 const logout: RequestHandler = async ({ cookie, redirect, headers }) => {
-  cookie.delete("ce_auth", { path: "/" });
+  cookie.delete("mnk_auth", { path: "/" });
   headers.set("Cache-Control", "no-store");
   throw redirect(303, "/");
 };

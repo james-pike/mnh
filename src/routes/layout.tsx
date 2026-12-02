@@ -27,7 +27,7 @@ import type { OrderEmailData, PaymentMethod } from "../lib/orders";
 import { createCheckoutSession } from "../lib/stripe";
 
 import { GiftBalanceCheck } from "../components/gift-balance/gift-balance";
-const AUTH_COOKIE = "ce_auth"; // v2: orders persist to db
+const AUTH_COOKIE = "mnk_auth"; // v2: orders persist to db
 const LOCALE_COOKIE = "ce_locale";
 
 // The home hero has been removed — "/" is now the catalog itself, so the header
@@ -84,10 +84,13 @@ export type LoginType = "service" | "electrical" | "hvac" | "gift" | null;
 
 export function getLoginType(cookie: Cookie): LoginType {
   const val = cookie.get(AUTH_COOKIE)?.value;
-  if (val === "service" || val === "electrical" || val === "hvac" || val === "gift") return val;
-  // backward compat: the old clothing/authenticated logins map to the full
-  // Service catalog.
-  if (val === "clothing" || val === "authenticated") return "service";
+  // Kit site: only the kit login is valid. Any other value (e.g. an mn2
+  // "service"/"hvac"/"gift" cookie left on localhost, which shares cookies across
+  // ports) counts as logged out, so this site never shows the full catalog.
+  if (val === "electrical") return "electrical";
+  // Local dev server only (vite dev; false in every production build): skip the
+  // password and open the kit directly.
+  if (import.meta.env.DEV) return "electrical";
   return null;
 }
 
