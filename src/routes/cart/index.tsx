@@ -432,6 +432,35 @@ export default component$(() => {
     cleanup(() => { ro.disconnect(); window.removeEventListener("resize", set); });
   });
 
+  // Desktop: the white checkout card stretches down to the footer line (the
+  // bottom of the checkout overlay), instead of stopping just short of it when
+  // its content is shorter. Never shrinks it below its content.
+  // eslint-disable-next-line qwik/no-use-visible-task
+  useVisibleTask$(({ cleanup }) => {
+    if (loginType.value !== "electrical") return;
+    const fit = () => {
+      const card = document.querySelector(".checkout-page .cart-drawer") as HTMLElement | null;
+      const overlay = document.querySelector(".checkout-page") as HTMLElement | null;
+      if (!card || !overlay) return;
+      // Extra space goes in as bottom padding (not min-height), so the Place
+      // Order button stays right under the form instead of sinking to the bottom.
+      card.style.paddingBottom = "";
+      if (window.innerWidth <= 1024) return;
+      const extra = Math.round(overlay.getBoundingClientRect().bottom - card.getBoundingClientRect().bottom);
+      if (extra > 0) card.style.setProperty("padding-bottom", `${extra}px`, "important");
+    };
+    fit();
+    const raf = requestAnimationFrame(fit);
+    const ro = new ResizeObserver(fit);
+    const ov = document.querySelector(".checkout-page");
+    if (ov) ro.observe(ov);
+    // ...and its own content (e.g. validation messages appearing) — fit() is
+    // idempotent, so the padding it sets settles rather than looping.
+    for (const el of document.querySelectorAll(".checkout-page .cart-drawer, .checkout-page .cart-drawer > *")) ro.observe(el);
+    window.addEventListener("resize", fit);
+    cleanup(() => { cancelAnimationFrame(raf); ro.disconnect(); window.removeEventListener("resize", fit); });
+  });
+
   // Electrical: clicking anywhere outside the order-success card closes it —
   // the same as Home (back to the kit, with the now-empty cart).
   // A capture-phase window listener, because the modal stops click
