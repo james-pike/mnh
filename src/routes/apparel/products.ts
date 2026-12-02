@@ -36,7 +36,8 @@ export const allProducts = [
     "price": 0,
     "img": "/kit/watson-369-stealth-phantom.webp",
     "imgs": [
-      "/kit/watson-369-stealth-phantom.webp"
+      "/kit/watson-369-stealth-phantom.webp",
+      "/kit/watson-369-stealth-phantom-tag.webp"
     ],
     "material": "13-gauge HPPE/glass/steel seamless knit shell, lightweight polyurethane-coated palm",
     "details": "ANSI/ISEA 105 Cut A4, Abrasion 6, Puncture 4, EN 388 4X43D, Touchscreen compatible fingertips, Ergonomically formed, Snug-fitting knit wrist, #369",
