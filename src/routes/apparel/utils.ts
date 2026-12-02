@@ -13,8 +13,21 @@ const SIZE_ORDER = ["XXS", "XS", "S", "M", "L", "XL", "2XL", "3XL", "4XL", "5XL"
 const TALL_ORDER = ["ST", "MT", "LT", "XLT", "2XLT", "3XLT", "4XLT", "5XLT"];
 const SHORT_ORDER = ["SS", "MS", "LS", "XLS", "2XLS", "3XLS", "4XLS", "5XLS"];
 
+// Paired sizes, as on the Viking 6125O vest ("S/M - 4XL/5XL"). Matched before
+// the "/"-separated fit split below, which would otherwise break the pairs apart.
+const PAIRED_SIZES = ["S/M", "L/XL", "2XL/3XL", "4XL/5XL"];
+const pairedRange = (sizes: string): string[] | null => {
+  const m = sizes.trim().match(/^(\S+\/\S+)\s*-\s*(\S+\/\S+)$/);
+  if (!m) return null;
+  const a = PAIRED_SIZES.indexOf(m[1]);
+  const b = PAIRED_SIZES.indexOf(m[2]);
+  return a !== -1 && b !== -1 && a <= b ? PAIRED_SIZES.slice(a, b + 1) : null;
+};
+
 export function expandSizes(sizes: string): string[] {
   if (sizes === "One Size") return ["One Size"];
+  const paired = pairedRange(sizes);
+  if (paired) return paired;
   const order = SIZE_ORDER;
   const tallOrder = TALL_ORDER;
   const expandRange = (range: string): string[] => {
@@ -50,6 +63,8 @@ export function expandSizes(sizes: string): string[] {
 // "28 - 46 waist", "Ladies XS - 3XL", "UK 5 - 13" — is passed straight through
 // as a single entry.
 export function sizeGroups(sizes: string): string[] {
+  // Paired sizes summarise as written, e.g. "S/M - 4XL/5XL".
+  if (pairedRange(sizes)) return [sizes.trim()];
   const reg: number[] = [];
   const short: number[] = [];
   const tall: number[] = [];

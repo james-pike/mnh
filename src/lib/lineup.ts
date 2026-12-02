@@ -53,7 +53,7 @@ export const isSkuInLineup = (
 // again replaces its line; the cart has no +/- for it).
 export const ELECTRICAL_FIXED_QTY: Record<string, number> = {
   // Modern Niagara kit site — PLACEHOLDER products and quantities.
-  "MNK-1": 1, // Hi-Vis Safety Vest
+  "MNK-1": 1, // Viking 6125O 5-Point Tear Away Safety Vest
   "MNK-2": 3, // Cut-Resistant Work Gloves (pairs)
   "MNK-3": 2, // Anti-Fog Safety Glasses
   "MNK-4": 1, // Flexfit Embroidered Cap

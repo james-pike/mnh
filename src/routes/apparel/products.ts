@@ -6,20 +6,20 @@ import type { Locale } from "../../i18n";
 export const allProducts = [
   {
     "sku": "MNK-1",
-    "name": "Hi-Vis Safety Vest - Safety Orange",
+    "name": "Viking 5-Point Tear Away Safety Vest - Safety Orange",
     "category": "Safety Vests",
-    "sizes": "S - 4XL",
+    "sizes": "S/M - 4XL/5XL",
     "badge": "",
     "colors": [
       "#ff6600"
     ],
     "price": 0,
-    "img": "/kit/vest.svg",
+    "img": "/kit/viking-6125o-orange.webp",
     "imgs": [
-      "/kit/vest.svg"
+      "/kit/viking-6125o-orange.webp"
     ],
-    "material": "Placeholder — polyester mesh",
-    "details": "Placeholder product, CSA Z96 Class 2 Level 2 reflective tape, Zip front, Two pockets",
+    "material": "Soft breathable polyester mesh; 2in Vi-brance reflective material in 4in contrasting tape",
+    "details": "CSA Z96-22 Class 2 Level 2 (Class 3 with matching arm and leg bands), ANSI/ISEA 107-2020 Type R Class 2 (not FR), 5-point hook-and-loop tear away design, 4 front pockets, Dual reflective chest straps, Safety D-string slot access, #6125O",
     "portals": [
       "electrical"
     ]

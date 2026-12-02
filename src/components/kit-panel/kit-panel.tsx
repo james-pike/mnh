@@ -27,7 +27,7 @@ type Pick = { kind: "size"; sizes: string[] }
 
 const PICKS: Record<string, Pick> = {
   // Modern Niagara kit site — PLACEHOLDER products.
-  "MNK-1": { kind: "size", sizes: expandSizes("S - 4XL") }, // Hi-Vis Safety Vest
+  "MNK-1": { kind: "size", sizes: expandSizes("S/M - 4XL/5XL") }, // Viking 6125O 5-Point Tear Away Safety Vest
   "MNK-2": { kind: "size", sizes: expandSizes("S - 2XL") }, // Cut-Resistant Work Gloves
   "MNK-3": { kind: "one" }, // Anti-Fog Safety Glasses
   "MNK-4": { kind: "one" }, // Flexfit Embroidered Cap
@@ -66,7 +66,7 @@ const baseName = (n: string) => n.replace(/\s+-\s+[^-]+$/, "");
 // Kit cards show the brand as a small tab above the title (like the catalog's
 // product cards), so it's taken out of the card title. (Local map: importing
 // the catalog's brandOf would be a circular import.)
-const KIT_BRAND: Record<string, string> = { "MNK-4": "Flexfit" };
+const KIT_BRAND: Record<string, string> = { "MNK-1": "Viking", "MNK-4": "Flexfit" };
 const kitTitle = (sku: string, n: string) => {
   const b = KIT_BRAND[sku];
   return b ? baseName(n).replace(new RegExp(`^${b}\\s+`, "i"), "") : baseName(n);
