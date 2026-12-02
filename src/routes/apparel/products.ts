@@ -65,21 +65,21 @@ export const allProducts = [
     ]
   },
   {
-    "sku": "MNK-4",
-    "name": "Flexfit Embroidered Cap - Navy",
-    "category": "Headwear",
+    "sku": "MNK-5",
+    "name": "PIP Rocky Industrial Climbing Helmet - Gray",
+    "category": "Safety",
     "sizes": "One Size",
     "badge": "",
     "colors": [
-      "#2c3e50"
+      "#a1a8b0"
     ],
     "price": 0,
-    "img": "/sku/i8502-navy.png",
+    "img": "/kit/pip-rocky-280-hp142r-09-grey-mn.webp",
     "imgs": [
-      "/sku/i8502-navy.png"
+      "/kit/pip-rocky-280-hp142r-09-grey-mn.webp"
     ],
-    "material": "Placeholder",
-    "details": "Placeholder product, Modern Niagara embroidered logo",
+    "material": "Ultra lightweight polycarbonate / ABS shell, hi-density foam impact liner, 4-point nylon suspension",
+    "details": "Black Modern Niagara logo, CSA Z94.1-15 and ANSI Z89.1-2014 Type II, Class E electrical insulation (20,000 volts), 4-point quick release suspension with dual position height adjustment, Double-layer woven nylon chin strap, Padding above the brow line / crown / back of head, SURE-LOCK non-slip wheel ratchet, Universal accessory slots for eye / face / hearing protection, Foam liner absorbs front / side / rear impacts, #280-HP142R-09",
     "portals": [
       "electrical"
     ]

@@ -10,7 +10,7 @@ import { isSafetyProduct } from "./hvac";
 // then drop its SKU in here.
 // Display order: T-Shirts, Sweaters, Pants, Headwear (desktop moves the pants
 // second with CSS — see kit-panel.css).
-export const ELECTRICAL_SKUS: string[] = ["MNK-1", "MNK-2", "MNK-3", "MNK-4"];
+export const ELECTRICAL_SKUS: string[] = ["MNK-1", "MNK-2", "MNK-3", "MNK-5"];
 export const ELECTRICAL_SKU_SET = new Set(ELECTRICAL_SKUS);
 
 // Gift-ONLY products (portals ∋ "gift" but not "service") stay out of the Service
@@ -53,10 +53,10 @@ export const isSkuInLineup = (
 // again replaces its line; the cart has no +/- for it).
 export const ELECTRICAL_FIXED_QTY: Record<string, number> = {
   // Modern Niagara kit site — PLACEHOLDER products and quantities.
-  "MNK-1": 1, // Viking 6125O 5-Point Tear Away Safety Vest
+  "MNK-1": 2, // Viking 6125O 5-Point Tear Away Safety Vest
   "MNK-2": 3, // Watson 369 Stealth Phantom gloves (pairs)
   "MNK-3": 2, // Anti-Fog Safety Glasses
-  "MNK-4": 1, // Flexfit Embroidered Cap
+  "MNK-5": 1, // PIP Rocky climbing helmet, gray, black MN logo (#280-HP142R-09)
 };
 /** Logins that never see prices (cards, product page, cart, checkout, email). */
 export const hidesPrices = (loginType: string | null | undefined): boolean =>
@@ -71,10 +71,10 @@ export const fixedQtyFor = (loginType: string | null | undefined, sku: string | 
 // Every Electrical order is the complete kit: all four items, at the fixed
 // quantities above. Short labels for the "still to add" note.
 export const ELECTRICAL_KIT_LABELS: Record<string, string> = {
-  "MNK-1": "1 Vest",
+  "MNK-1": "2 Vests",
   "MNK-2": "3 Gloves",
   "MNK-3": "2 Glasses",
-  "MNK-4": "1 Cap",
+  "MNK-5": "1 Helmet",
 };
 /** Kit items still missing from the cart (labels), or [] when complete / not a kit login. */
 export const kitMissing = (loginType: string | null | undefined, skus: (string | undefined)[]): string[] =>
@@ -95,4 +95,4 @@ export const ELECTRICAL_SHIP_TO = {
   postal: "L4H 4S6",
 };
 /** Electrical order-summary order: shirts, pants, hoodie, cap. */
-export const ELECTRICAL_SUMMARY_ORDER = ["MNK-1", "MNK-2", "MNK-3", "MNK-4"];
+export const ELECTRICAL_SUMMARY_ORDER = ["MNK-1", "MNK-2", "MNK-3", "MNK-5"];

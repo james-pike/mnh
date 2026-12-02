@@ -30,13 +30,13 @@ const PICKS: Record<string, Pick> = {
   "MNK-1": { kind: "size", sizes: expandSizes("S/M - 4XL/5XL") }, // Viking 6125O 5-Point Tear Away Safety Vest
   "MNK-2": { kind: "size", sizes: expandSizes("XS - 2XL") }, // Watson 369 Stealth Phantom
   "MNK-3": { kind: "one" }, // Anti-Fog Safety Glasses
-  "MNK-4": { kind: "one" }, // Flexfit Embroidered Cap
+  "MNK-5": { kind: "one" }, // PIP Rocky climbing helmet (#280-HP142R-09)
 };
 
 // Short labels for the bar ("3 gloves").
-const SHORT: Record<string, string> = { "MNK-1": "vest", "MNK-2": "gloves", "MNK-3": "glasses", "MNK-4": "cap" };
+const SHORT: Record<string, string> = { "MNK-1": "vests", "MNK-2": "gloves", "MNK-3": "glasses", "MNK-5": "helmet" };
 // Order of the bar's kit list.
-const BAR_ORDER = ["MNK-1", "MNK-2", "MNK-3", "MNK-4"];
+const BAR_ORDER = ["MNK-1", "MNK-2", "MNK-3", "MNK-5"];
 
 type KitSel = { size?: string; fit?: string; waist?: string; length?: string };
 
@@ -66,7 +66,7 @@ const baseName = (n: string) => n.replace(/\s+-\s+[^-]+$/, "");
 // Kit cards show the brand as a small tab above the title (like the catalog's
 // product cards), so it's taken out of the card title. (Local map: importing
 // the catalog's brandOf would be a circular import.)
-const KIT_BRAND: Record<string, string> = { "MNK-1": "Viking", "MNK-2": "Watson", "MNK-4": "Flexfit" };
+const KIT_BRAND: Record<string, string> = { "MNK-1": "Viking", "MNK-2": "Watson", "MNK-5": "PIP" };
 const kitTitle = (sku: string, n: string) => {
   const b = KIT_BRAND[sku];
   return b ? baseName(n).replace(new RegExp(`^${b}\\s+`, "i"), "") : baseName(n);
@@ -431,7 +431,7 @@ export const ElectricalBrandPanel = component$(() => {
     <p class="mn-brand-panel__portal">{L(locale.value, "Safety Kit", "Ensemble de sécurité")}</p>
     {/* One line with dots on desktop; two per line on wide tablets. */}
     <p class="mn-brand-panel__kit">
-      <span>1 vest</span><span>3 gloves</span><span>2 glasses</span><span>1 cap</span>
+      <span>2 vests</span><span>3 gloves</span><span>2 glasses</span><span>1 helmet</span>
     </p>
     <div class="mn-brand-panel__contact">
       <div class="mn-brand-panel__contact-main">
