@@ -2,7 +2,7 @@ import { component$, useSignal, useComputed$, useTask$, useVisibleTask$, $, useC
 import { Carousel } from "@qwik-ui/headless";
 import { Link, useLocation, useNavigate } from "@builder.io/qwik-city";
 import { LocaleContext, t } from "../../i18n";
-import { allProducts, colorName, categoryLabel } from "../../routes/apparel/products";
+import { allProducts, colorName, categoryLabel, isHiVisColor, detailsFor, FRAME_COLORS, thumbFor } from "../../routes/apparel/products";
 import { expandSizes, sizeGroups, sortColorsWhiteLast } from "../../routes/apparel/utils";
 import { LoginTypeContext } from "../../routes/layout";
 import { hidesPrices, fixedQtyFor, isGiftOnly, giftNamed } from "../../lib/lineup";
@@ -26,6 +26,13 @@ const imgNorm = (color: string) =>
     .replace(/[^a-z0-9]/g, "");
 
 // Tall sizes are rendered on their own row, separate from the regular sizes.
+// Safety kit: the brand tab on the product photo (desktop), with the brand's logo.
+const KIT_PDP_BRAND: Record<string, { name: string; src: string; w: number; h: number; slug: string }> = {
+  "MNK-1": { name: "Viking", src: "/brand-logos/viking.png", w: 267, h: 96, slug: "viking" },
+  "MNK-2": { name: "Watson", src: "/brand-logos/watson.png", w: 439, h: 96, slug: "watson" },
+  "MNK-5": { name: "PIP", src: "/brand-logos/pip.png", w: 356, h: 96, slug: "pip" },
+  "MNK-3": { name: "Pyramex", src: "/brand-logos/pyramex.png", w: 624, h: 59, slug: "pyramex" },
+};
 const TALL_SIZES = new Set(["ST", "MT", "LT", "XLT", "2XLT", "3XLT", "4XLT", "5XLT"]);
 
 // SKUs whose TALL fit costs more than the regular fit (both fits live on one
@@ -649,7 +656,7 @@ export const ProductDetailPanel = component$<ProductDetailPanelProps>((props) =>
       if (existing) {
         existing.quantity += selectedQty.value;
       } else {
-        const codeMatch = p.details?.match(/#[A-Za-z0-9]+/);
+        const codeMatch = detailsFor(p, selectedColor.value).match(/#[A-Za-z0-9][A-Za-z0-9-]*/);
         let colorVal = selectedColor.value;
         if (!colorVal && (!p.colors || p.colors.length === 0)) {
           const nm = p.name.match(/\s-\s([A-Za-z ]+)$/);
@@ -664,6 +671,7 @@ export const ProductDetailPanel = component$<ProductDetailPanelProps>((props) =>
           const allNorms = p.colors.map(imgNorm);
           const match = norm ? all.find((s) => imgMatchesColor(s, norm, allNorms)) : null;
           if (match) colorImg = match;
+          colorImg = thumbFor(p.sku, selectedColor.value) ?? colorImg; // plain shot for the cart line
         }
         // Prefer the composited logo thumbnail when we have one.
         if (logoThumb) colorImg = logoThumb;
@@ -870,8 +878,58 @@ export const ProductDetailPanel = component$<ProductDetailPanelProps>((props) =>
   const isFootwear = (c: string) => c === "Safety Boots" || c === "Safety Shoes" || c === "Footwear";
   const tabCategory = isFootwear(p.category) ? "Footwear" : p.category;
   const catHash = tabCategory.toLowerCase().replace(/\s+/g, "-");
-  const backLabel = loginType.value === "electrical" ? (locale.value === "fr" ? "Retour à l’ensemble" : "Back to kit") : loginType.value === "tech" ? t("cat.Work Wear", locale.value) : t("nav.apparel", locale.value);
+  const backLabel = loginType.value === "electrical" ? (locale.value === "fr" ? "Retour aux produits" : "Back to products") : loginType.value === "tech" ? t("cat.Work Wear", locale.value) : t("nav.apparel", locale.value);
   const catLabel = categoryLabel(tabCategory, locale.value);
+
+  // Safety-gear product page (MNK- SKUs): brand + short title, colour / item
+  // code line, certification badges, check-marked features, labelled option
+  // cards and a single buy row. All derived from the product's own fields.
+  const kit = p.sku.startsWith("MNK-");
+  const kitDetails = detailsFor(p, selectedColor.value).split(",").map((s) => s.trim()).filter(Boolean);
+  const kitCode = kitDetails.find((s) => s.startsWith("#"))?.slice(1) ?? "";
+  const isCert = (s: string) => /^(CSA|ANSI|EN \d)/.test(s);
+  const kitCerts = kitDetails.filter(isCert).map((s) => s.replace(/\s+certified$/i, ""));
+  const kitFeatures = kitDetails.filter((s) => !s.startsWith("#") && !isCert(s));
+  const kitBrand = KIT_PDP_BRAND[p.sku]?.name ?? "";
+  const kitTitle = p.name.replace(/\s+-\s+(?:(?!\s-\s).)+$/, "").replace(new RegExp(`^${kitBrand}\\s+`, "i"), "");
+  const kitOptions = !!FRAME_COLORS[p.sku]; // swatches are an option (lens), not the colour
+  const kitColour = FRAME_COLORS[p.sku] ?? (p.colors.length === 1 ? p.colors[0] : "");
+  const oneSizeOnly = sizeOptions.value.length === 1 && sizeOptions.value[0] === "One Size";
+  const kitBuy = kit && !fixedQtyFor(loginType.value, p.sku); // qty sits beside Add to Cart
+  const qtyEl = (
+            <div class="product-modal__field product-modal__qty-group">
+              <label class="product-modal__label">{t("modal.quantity", locale.value)}</label>
+              {fixedQtyFor(loginType.value, p.sku) ? (
+                <div class="product-modal__qty product-modal__qty--fixed">
+                  <span class="product-modal__qty-val">{fixedQtyFor(loginType.value, p.sku)}</span>
+                </div>
+              ) : (
+              <div class="product-modal__qty">
+                <button class="product-modal__qty-btn" aria-label="Decrease quantity" onClick$={() => { if (selectedQty.value > 1) selectedQty.value--; }}>-</button>
+                {/* Typed quantity: digits only, 1–999; an empty or zero entry snaps back to 1 on leaving the field. */}
+                <input
+                  class="product-modal__qty-val product-modal__qty-input"
+                  type="text"
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                  maxLength={3}
+                  aria-label={t("modal.quantity", locale.value)}
+                  value={String(selectedQty.value)}
+                  onFocus$={(_, el) => el.select()}
+                  onInput$={(_, el) => {
+                    const digits = el.value.replace(/\D/g, "").slice(0, 3);
+                    if (digits !== el.value) el.value = digits;
+                    const n = parseInt(digits, 10);
+                    if (n >= 1) selectedQty.value = n;
+                  }}
+                  onBlur$={(_, el) => { el.value = String(selectedQty.value); }}
+                  onKeyDown$={(e, el) => { if (e.key === "Enter") el.blur(); }}
+                />
+                <button class="product-modal__qty-btn" aria-label="Increase quantity" onClick$={() => { if (selectedQty.value < 999) selectedQty.value++; }}>+</button>
+              </div>
+              )}
+            </div>
+  );
 
   return (
     <div class={`apparel-catalog ${inFrame ? "apparel-catalog--inframe" : ""}`} id={inFrame ? undefined : "products"}>
@@ -898,7 +956,7 @@ export const ProductDetailPanel = component$<ProductDetailPanelProps>((props) =>
           {/* The product's own code (the "#…" at the end of its details, e.g.
               #102208 or #2000 / #2000T), falling back to the MN SKU. */}
           <span class="pdp-breadcrumb__sku">{(() => {
-            const codes = ((p as any).details || "").match(/#[A-Za-z0-9][A-Za-z0-9-]*/g) as string[] | null;
+            const codes = detailsFor(p, selectedColor.value).match(/#[A-Za-z0-9][A-Za-z0-9-]*/g) as string[] | null;
             return codes && codes.length ? codes.map((c) => c.slice(1)).join(" / ") : p.sku;
           })()}</span>
           </>}
@@ -1012,6 +1070,11 @@ export const ProductDetailPanel = component$<ProductDetailPanelProps>((props) =>
                   {t("product.specsheet.pdf", locale.value)}
                 </a>
               )}
+              {KIT_PDP_BRAND[p.sku] && (
+                <span class={`kit-pdp-brand kit-pdp-brand--${KIT_PDP_BRAND[p.sku].slug}`}>
+                  <img src={KIT_PDP_BRAND[p.sku].src} alt={KIT_PDP_BRAND[p.sku].name} width={KIT_PDP_BRAND[p.sku].w} height={KIT_PDP_BRAND[p.sku].h} />
+                </span>
+              )}
               {slideCount > 1 && (
                 <div class="product-carousel__indicators">
                   {Array.from({ length: slideCount }).map((_, i) => (
@@ -1047,8 +1110,27 @@ export const ProductDetailPanel = component$<ProductDetailPanelProps>((props) =>
               </Link>
             )}
           </div>
-          <div class="product-modal__details">
-            <h2 class="product-modal__name">{p.name}</h2>
+          <div class={`product-modal__details ${kit ? "pdp-kit" : ""}`}>
+            {kit && kitBrand && <div class="pdp-kit__brand">{kitBrand}</div>}
+            <h2 class="product-modal__name">{kit ? kitTitle : p.name}</h2>
+            {kit && (kitColour || kitCode) && (
+              <div class="pdp-kit__meta">
+                {kitColour && (isHiVisColor(kitColour)
+                  ? <span class="kit-hivis kit-hivis--inline" style={{ background: kitColour }}>{colorName(kitColour, locale.value)}</span>
+                  : <span class="pdp-kit__colour"><span class="pdp-kit__swatch" style={{ background: kitColour }} />{colorName(kitColour, locale.value)}{kitOptions ? (locale.value === "fr" ? " (monture)" : " frame") : ""}</span>)}
+                {kitCode && <span class="pdp-kit__code">{locale.value === "fr" ? "Article n°" : "Item #"} {kitCode}</span>}
+              </div>
+            )}
+            {kit && kitCerts.length > 0 && (
+              <ul class="pdp-kit__certs">
+                {kitCerts.map((c) => (
+                  <li key={c}>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.700-7-5.500-7-10V6l7-3z"/><path d="M9 12l2.200 2.200L15 10.500"/></svg>
+                    {c}
+                  </li>
+                ))}
+              </ul>
+            )}
             {!hidePrice && (() => {
               // Tall fit costs more on some SKUs. The fit is either a Regular/Tall
               // variant toggle (getVariantMap) or a tall-suffixed size token.
@@ -1061,19 +1143,32 @@ export const ProductDetailPanel = component$<ProductDetailPanelProps>((props) =>
                   : Number(p.price) || 0;
               return <div class="product-modal__price">${price.toFixed(2)}</div>;
             })()}
-            {p.material && (
+            {kit && kitFeatures.length > 0 && (
+              <ul class="pdp-kit__features">
+                {kitFeatures.map((f) => (
+                  <li key={f}>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>
+                    <span>{f}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {kit && p.material && (
+              <div class="pdp-kit__material"><strong>{t("modal.material", locale.value)}</strong><span>{p.material}</span></div>
+            )}
+            {!kit && p.material && (
               <div class="product-modal__material">
                 <strong>{t("modal.material", locale.value)}:</strong> {p.material}
               </div>
             )}
-            {p.details && (
-              <ul class={`product-modal__details-list ${p.details.split(",").length <= 2 ? "product-modal__details-list--single" : ""}`}>
-                {p.details.split(",").map((detail, i) => (
+            {!kit && p.details && (
+              <ul class={`product-modal__details-list ${detailsFor(p, selectedColor.value).split(",").length <= 2 ? "product-modal__details-list--single" : ""}`}>
+                {detailsFor(p, selectedColor.value).split(",").map((detail, i) => (
                   <li key={i}>{detail.trim()}</li>
                 ))}
               </ul>
             )}
-            {!waistLengthSkus.has(p.sku) && (
+            {!waistLengthSkus.has(p.sku) && !(kit && oneSizeOnly) && (
             <div class={`product-modal__field ${logoActive ? "product-modal__field--with-logo" : ""}`}>
               <div class="product-modal__size-block">
                 <label class="product-modal__label">{t("modal.size", locale.value)}{getVariantMap(p) && selectedVariant.value && <span class="product-modal__color-inline"> — {t(`variant.${selectedVariant.value}` as any, locale.value)}</span>}{!getVariantMap(p) && sizeOptions.value.some((s) => TALL_SIZES.has(s)) && selectedSize.value && <span class="product-modal__color-inline"> — {t(TALL_SIZES.has(selectedSize.value) ? "variant.Tall" : "variant.Regular", locale.value)}</span>}</label>
@@ -1139,7 +1234,9 @@ export const ProductDetailPanel = component$<ProductDetailPanelProps>((props) =>
               )}
               {logoActive && p.colors.length > 0 && (
                 <div class="product-modal__color-block">
-                  <label class="product-modal__label">{t("modal.color", locale.value)}{selectedColor.value && <span class="product-modal__color-inline"> — {colorName(selectedColor.value, locale.value)}</span>}</label>
+                  <label class="product-modal__label">{FRAME_COLORS[p.sku] ? (locale.value === "fr" ? "Lentille" : "Lens") : t("modal.color", locale.value)}{selectedColor.value && (isHiVisColor(selectedColor.value)
+                    ? <span class="kit-hivis kit-hivis--inline" style={{ background: selectedColor.value }}>{colorName(selectedColor.value, locale.value)}</span>
+                    : <span class="product-modal__color-inline"> — {colorName(selectedColor.value, locale.value)}</span>)}</label>
                   <div class="product-modal__options">
                     {swatchOrder(p.colors).map((color) => (
                       <button
@@ -1203,9 +1300,27 @@ export const ProductDetailPanel = component$<ProductDetailPanelProps>((props) =>
               </div>
             )}
             <div class="product-modal__color-qty-row">
-            {p.colors.length > 0 && !logoActive && (
+            {p.colors.length > 0 && !logoActive && !(kit && !kitOptions && p.colors.length === 1) && (
               <div class="product-modal__field">
-                <label class="product-modal__label">{t("modal.color", locale.value)}{selectedColor.value && <span class="product-modal__color-inline"> — {colorName(selectedColor.value, locale.value)}</span>}</label>
+                <label class="product-modal__label">{FRAME_COLORS[p.sku] ? (locale.value === "fr" ? "Lentille" : "Lens") : t("modal.color", locale.value)}{selectedColor.value && (isHiVisColor(selectedColor.value)
+                    ? <span class="kit-hivis kit-hivis--inline" style={{ background: selectedColor.value }}>{colorName(selectedColor.value, locale.value)}</span>
+                    : <span class="product-modal__color-inline"> — {colorName(selectedColor.value, locale.value)}</span>)}</label>
+                {kitOptions ? (
+                  <div class="pdp-kit__opts">
+                    {p.colors.map((color) => (
+                      <button
+                        key={color}
+                        type="button"
+                        class={`pdp-kit__opt ${selectedColor.value === color ? "active" : ""}`}
+                        aria-pressed={selectedColor.value === color}
+                        onClick$={() => { selectedColor.value = color; }}
+                      >
+                        <img src={thumbFor(p.sku, color) ?? ((p.imgs && p.imgs.length ? p.imgs : [p.img]) as string[])[colorImgIndex.value[color] ?? 0]} alt="" width="72" height="72" loading="lazy" decoding="async" />
+                        <span>{colorName(color, locale.value)}</span>
+                      </button>
+                    ))}
+                  </div>
+                ) : (
                 <div class="product-modal__options">
                   {swatchOrder(p.colors).map((color) => (
                     <button
@@ -1223,27 +1338,16 @@ export const ProductDetailPanel = component$<ProductDetailPanelProps>((props) =>
                     />
                   ))}
                 </div>
+                )}
               </div>
             )}
-            <div class="product-modal__field product-modal__qty-group">
-              <label class="product-modal__label">{t("modal.quantity", locale.value)}</label>
-              {fixedQtyFor(loginType.value, p.sku) ? (
-                <div class="product-modal__qty product-modal__qty--fixed">
-                  <span class="product-modal__qty-val">{fixedQtyFor(loginType.value, p.sku)}</span>
-                </div>
-              ) : (
-              <div class="product-modal__qty">
-                <button class="product-modal__qty-btn" aria-label="Decrease quantity" onClick$={() => { if (selectedQty.value > 1) selectedQty.value--; }}>-</button>
-                <span class="product-modal__qty-val">{selectedQty.value}</span>
-                <button class="product-modal__qty-btn" aria-label="Increase quantity" onClick$={() => (selectedQty.value++)}>+</button>
-              </div>
-              )}
-            </div>
+            {!kitBuy && qtyEl}
             </div>
             {/* Electrical: no Add to Cart / kit note here — the kit is ordered from the
                 gallery, and "Back to kit" in the breadcrumb bar returns to it. */}
             {!fixedQtyFor(loginType.value, p.sku) && (
             <div class="product-modal__actions">
+              {kitBuy && qtyEl}
               <button
                 class={`btn btn--primary product-modal__add product-modal__add--branded ${added.value ? "product-modal__add--added" : ""}`}
                 disabled={!selectedSize.value || (waistLengthSkus.has(p.sku) && (!selectedWaist.value || !selectedLength.value)) || (getVariantMap(p) != null && !selectedVariant.value)}
@@ -1254,16 +1358,6 @@ export const ProductDetailPanel = component$<ProductDetailPanelProps>((props) =>
                   <span class="product-modal__add-label-text product-modal__add-label-text--added">{t("modal.added", locale.value)}</span>
                 </span>
                 <span class="product-modal__add-mark" aria-hidden="true">
-                  <svg class="product-modal__add-pinwheel" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-                    <polygon points="50,50 50,0 100,0" fill="#ffe2a6" />
-                    <polygon points="50,50 100,0 100,50" fill="#ae1f2a" />
-                    <polygon points="50,50 100,50 100,100" fill="#d43950" />
-                    <polygon points="50,50 100,100 50,100" fill="#9ec069" />
-                    <polygon points="50,50 50,100 0,100" fill="#7fa244" />
-                    <polygon points="50,50 0,100 0,50" fill="#4689b3" />
-                    <polygon points="50,50 0,50 0,0" fill="#31759c" />
-                    <polygon points="50,50 0,0 50,0" fill="#ffd25b" />
-                  </svg>
                   <svg class="product-modal__add-glyph product-modal__add-glyph--cart" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 002 1.61h9.72a2 2 0 002-1.61L23 6H6"/></svg>
                   <svg class="product-modal__add-glyph product-modal__add-glyph--check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
                 </span>

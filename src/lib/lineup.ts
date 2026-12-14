@@ -51,13 +51,12 @@ export const isSkuInLineup = (
 // Electrical portal ordering rules: no prices shown anywhere, no PO number, and
 // every order is the same kit — each product's quantity is fixed (adding it
 // again replaces its line; the cart has no +/- for it).
-export const ELECTRICAL_FIXED_QTY: Record<string, number> = {
-  // Modern Niagara kit site — PLACEHOLDER products and quantities.
-  "MNK-1": 2, // Viking 6125O 5-Point Tear Away Safety Vest
-  "MNK-2": 3, // Watson 369 Stealth Phantom gloves (pairs)
-  "MNK-3": 2, // Anti-Fog Safety Glasses
-  "MNK-5": 1, // PIP Rocky climbing helmet, gray, black MN logo (#280-HP142R-09)
-};
+// No longer a kit: this is a regular ordering site, so no product has a fixed
+// quantity (was vests 2, gloves 3, glasses 2, helmet 1) and nothing is required
+// in the cart. Put SKUs back in here to return to fixed-kit ordering.
+/** True while the site sells one fixed kit; false = regular quantity ordering. */
+export const KIT_MODE: boolean = false;
+export const ELECTRICAL_FIXED_QTY: Record<string, number> = {};
 /** Logins that never see prices (cards, product page, cart, checkout, email). */
 export const hidesPrices = (loginType: string | null | undefined): boolean =>
   loginType === "tech" || loginType === "electrical";

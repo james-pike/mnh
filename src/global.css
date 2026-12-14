@@ -36046,6 +36046,32 @@ html body .mnk-lockup .mnk-sub { flex: none !important; width: auto !important; 
   .login-card__brand.mnk-lockup .mnk-logo { width: 170px; }
   .login-card__brand.mnk-lockup .mnk-sub { font-size: 15px; }
 }
+/* Login gate uses the side panel's stacked lockup: APPAREL as the third line of
+   the wordmark, under NIAGARA. Everything is a fraction of --lw (logo width),
+   matching the side panel's proportions, so a breakpoint changes one number. */
+html body .login-modal .login-card .login-card__brand.brand-cluster.mnk-lockup.mnk-lockup--stacked {
+  --lw: 280px;
+  color: #ffffff;
+  align-items: center !important;
+  gap: 0 !important;
+  row-gap: 0 !important;
+}
+html body .login-modal .login-card .login-card__brand.brand-cluster.mnk-lockup.mnk-lockup--stacked .mnk-logo { width: var(--lw); }
+html body .login-modal .login-card .login-card__brand.brand-cluster.mnk-lockup.mnk-lockup--stacked .mnk-sub {
+  /* as wide as the logo and centred with it, so the text starts under the N */
+  align-self: center;
+  box-sizing: border-box;
+  width: var(--lw) !important;
+  margin: calc(var(--lw) * -0.035) 0 0;
+  padding: 0 0 0 calc(var(--lw) * 0.426);
+  border-left: 0;
+  font-size: calc(var(--lw) * 0.095);
+  letter-spacing: 0.21em;
+  line-height: 1;
+}
+@media (max-width: 1023px) {
+  html body .login-modal .login-card .login-card__brand.brand-cluster.mnk-lockup.mnk-lockup--stacked { --lw: 200px; }
+}
 /* Header. */
 .site-header__logo.mnk-lockup { color: #1a1a18; }
 .site-header__logo.mnk-lockup .mnk-logo { height: 40px; width: auto; }
@@ -36065,9 +36091,26 @@ html body .mnk-lockup .mnk-sub { flex: none !important; width: auto !important; 
 }
 .mnk-lockup--stacked .mnk-logo { width: 200px; }
 .mnk-lockup--stacked .mnk-sub {
-  margin: 14px 0 0;
+  /* third line of the wordmark: under NIAGARA, left edges aligned */
+  align-self: flex-start;
+  margin: -42px 0 0 42.6%;
   padding: 0;
   border-left: 0;
-  font-size: 15px;
-  letter-spacing: 0.3em;
+  font-size: 19px;
+  letter-spacing: 0.21em;
+  line-height: 1;
 }
+
+/* Hi-vis colour: the colour name is a highlighted tag filled with the colour
+   itself (same tag style as the Hi-Vis badges on the Wills site), in place of
+   the swatch + plain name. */
+.kit-hivis {
+  display: inline-flex; align-items: center; flex: none; white-space: nowrap;
+  font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; line-height: 1;
+  padding: 4px 7px 3px; border-radius: 2px;
+  color: #2a1200; background: #ff6600;
+}
+.kit-hivis--inline { margin-left: 8px; vertical-align: 1px; }
+/* On a product card the tag replaces the plain colour name next to the dot. */
+html body .product-card .product-card__color-name.kit-hivis--card { font-size: 0.62rem !important; padding: 3px 5px 2.5px; color: #2a1200 !important; }
+.product-card__colors:has(.kit-hivis--card) .product-card__color-dot { display: none; }

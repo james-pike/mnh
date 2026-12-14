@@ -822,7 +822,7 @@ html body:has(.site-header--electrical) .site-footer::after {
   html body .home-catalog--electrical .product-modal__details { font-size: 1.12em; }
   html body .home-catalog--electrical .product-modal__details h1,
   html body .home-catalog--electrical .product-modal__details h2,
-  html body .home-catalog--electrical .product-modal__name { font-size: 1.85rem !important; }
+  html body .home-catalog--electrical .product-modal__name { font-size: 1.45rem !important; line-height: 1.25 !important; }
   html body .home-catalog--electrical .product-modal__details li,
   html body .home-catalog--electrical .product-modal__details p { font-size: 1.05rem !important; }
   html body .home-catalog--electrical .product-modal__label { font-size: 0.9rem !important; }
@@ -1049,7 +1049,8 @@ html body .kit-bar .kit-bar__checkout { min-width: 0 !important; width: auto !im
     display: flex !important;
     position: fixed !important;
     top: 51px; left: var(--mn-hdr-l, 0px);
-    width: max(260px, calc(var(--mn-hdr-w, 100vw) * 0.22));
+    /* same width as the shop pages' panel column (minmax(250px, 20%)) */
+    width: max(250px, calc(var(--mn-hdr-w, 100vw) * 0.2));
     height: calc(50dvh + 240px);
     margin: 0 !important;
     z-index: 1;
@@ -1435,9 +1436,8 @@ html body:has(.site-header--electrical) .cart-drawer .cart-drawer__order-btn { b
   html body:has(.mn-brand-panel) .checkout-page .checkout-modal__shipto { background-color: rgb(248, 249, 251) !important; }
 }
 
-/* Electrical (every screen size): no Cart button in the header — the kit
-   bar's Checkout button is the way to order. */
-html body .site-header.site-header--electrical .cart-btn { display: none !important; }
+/* (The header Cart button used to be hidden here while the site was a fixed
+   kit ordered from the kit bar. It is a regular shop now, so the button shows.) */
 
 /* Electrical logout hover: the logo's pinwheel — eight triangles meeting in
    the centre, alternating the logo's two reds (instead of a two-tone split). */
@@ -2068,3 +2068,335 @@ html body .checkout-page--electrical .checkout-modal__shipto { background-color:
   html body .checkout-page.checkout-page--electrical:not(.checkout-page--gift) .cart-drawer__details-step > .cart-drawer__summary,
   html body .checkout-page.checkout-page--electrical:not(.checkout-page--gift) .cart-drawer__details-step > .checkout-modal__form { padding-top: 12px !important; }
 }
+
+/* Desktop cards: the colour line no longer shares its row with the size
+   range, so it can be as large as the size text below it. */
+@media (min-width: 1025px) {
+  html body .kit-builder .kit-card__body > .kit-card__colour { font-size: 15px !important; gap: 8px; }
+  html body .kit-builder .kit-card__body > .kit-card__colour .kit-card__swatch { width: 16px !important; height: 16px !important; }
+  /* colour on the left, size picker filling the rest of the same row */
+  html body .kit-builder .kit-card__body > .kit-card__colour { flex: 0 0 auto !important; max-width: 50%; }
+  html body .kit-builder .kit-card__body > .kit-card__colour > span:last-child { overflow: hidden; text-overflow: ellipsis; }
+  html body .kit-builder .kit-card__body > .kit-card__pick { flex: 1 1 0 !important; min-width: 0; margin-top: 0 !important; }
+  /* size first (left), colour pushed to the right end of the row */
+  html body .kit-builder .kit-card__body > .kit-card__pick { order: 1; }
+  html body .kit-builder .kit-card__body > .kit-card__colour { order: 2; margin-left: auto !important; justify-content: flex-end; margin-right: 6px; }
+}
+/* Desktop: the size dropdown is wide enough for the longest size (2XL/3XL). */
+@media (min-width: 1025px) {
+  html body .kit-builder .kit-card__body > .kit-card__pick select { flex: 0 0 112px !important; width: 112px !important; min-width: 0 !important; height: 34px !important; min-height: 0 !important; font-size: 15px !important; padding-top: 0 !important; padding-bottom: 0 !important; }
+}
+
+/* Kit product page (desktop): "Back to Safety Kit" lives in the header, as on
+   checkout, instead of under the photo. */
+@media (min-width: 1025px) {
+  html body .home-catalog--electrical .pdp-back-under-image { display: none !important; }
+}
+
+/* Brand tabs with the brand's own logo (Viking, Watson, PIP). */
+.kit-card__brand--logo { display: inline-flex; align-items: center; padding-top: 5px !important; padding-bottom: 4px !important; }
+.kit-card__brand--logo img { display: block; height: 14px; width: auto; }
+.kit-card__brand--watson img { height: 17px; }
+.kit-card__brand--viking img { height: 20px; }
+.kit-card__brand--pip img { height: 13px; }
+.kit-card__brand--pyramex img { height: 7px; }
+/* The header is click-through on product pages; keep its back link clickable. */
+html body .site-header .site-header__back-kit { pointer-events: auto !important; }
+
+/* Desktop: a slightly narrower branding panel, so the kit cards get more room. */
+@media (min-width: 1025px) {
+  html body .home-catalog--electrical:not(:has(.home-catalog__filters--pdp-back)) .home-catalog__inner,
+  html body .home-catalog--electrical:has(.home-catalog__filters--pdp-back) .home-catalog__inner { grid-template-columns: minmax(250px, 20%) minmax(0, 1fr) !important; }
+}
+/* Desktop: the size box keeps its width; on narrower windows the colour name
+   gives way (shortened with "…") instead of the two overlapping. */
+@media (min-width: 1025px) {
+  html body .kit-builder .kit-card__body > .kit-card__pick { flex: 0 0 auto !important; }
+  html body .kit-builder .kit-card__body > .kit-card__colour { flex: 0 1 auto !important; min-width: 0; max-width: none; overflow: hidden; }
+}
+@media (min-width: 1025px) {
+  /* colour takes whatever is left of the row, shortening its name if needed,
+     so it never drops below or runs into the size box (any zoom level) */
+  html body .kit-builder .kit-card__body > .kit-card__colour { flex: 1 1 0 !important; min-width: 0 !important; }
+  html body .kit-builder .kit-card__colour .kit-card__swatch { flex: 0 0 auto; }
+  .kit-card__colour-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+/* Desktop: bigger kit card titles, up to two lines; every title keeps a
+   two-line slot so the size rows stay level across the cards. */
+@media (min-width: 1025px) {
+  html body .kit-builder .kit-card__name { font-size: clamp(12.5px, 1.13vw, 21px) !important; font-weight: 600 !important; line-height: 1.2 !important; min-height: 2.4em; white-space: normal !important; }
+}
+
+/* Desktop sidebar: everything sized from the panel's own width (cqi), so it
+   keeps the same proportions at any browser zoom. The email stays on one line;
+   "Safety Kit" never gets small. */
+@media (min-width: 1025px) {
+  html body .home-catalog--electrical .mn-brand-panel .mnk-lockup--stacked .mnk-logo { width: min(200px, 72cqi) !important; height: auto; }
+  html body .home-catalog--electrical .mn-brand-panel .mnk-lockup--stacked .mnk-sub { font-size: min(19px, 6.85cqi) !important; margin-top: max(-42px, -15.1cqi) !important; }
+  html body .home-catalog--electrical .mn-brand-panel .mn-brand-panel__portal { font-size: clamp(16px, 6.2cqi, 22px) !important; }
+  html body .home-catalog--electrical .mn-brand-panel .mn-brand-panel__kit { font-size: clamp(12.5px, 4.6cqi, 16px) !important; }
+  html body .home-catalog--electrical .mn-brand-panel .mn-brand-panel__contact-label { font-size: clamp(11px, 4.2cqi, 14.6px) !important; }
+  html body .home-catalog--electrical .mn-brand-panel .mn-brand-panel__contact a { font-size: min(17px, 5.2cqi) !important; white-space: nowrap !important; }
+}
+
+/* Kit product page (desktop): the brand tab sits in the photo's bottom-left
+   corner, like on the kit cards. */
+.kit-pdp-brand { display: none; }
+@media (min-width: 1025px) {
+  html body .product-carousel { position: relative; }
+  html body .kit-pdp-brand {
+    display: inline-flex; align-items: center;
+    position: absolute; left: 0; bottom: -5px; z-index: 3;
+    background: #e9e9e8; border-radius: 0 3px 0 0;
+    padding: 7px 12px 11px; pointer-events: none;
+  }
+  html body .kit-pdp-brand img { display: block; height: 17px; width: auto; }
+  html body .kit-pdp-brand--viking img { height: 24px; }
+  html body .kit-pdp-brand--watson img { height: 21px; }
+  html body .kit-pdp-brand--pip img { height: 16px; }
+  html body .kit-pdp-brand--pyramex img { height: 9px; }
+}
+/* the 5px between photo and thumbnails is the strip's grey, so the tab runs
+   straight into it (no thin white line under the photo) */
+@media (min-width: 1025px) {
+  html body .home-catalog--electrical .product-image-row { background: #e9e9e8 !important; }
+  html body .kit-pdp-brand { bottom: 0 !important; padding-bottom: 6px !important; }
+}
+/* "Back to Safety Kit" lines up with the left edge of the content below it. */
+@media (min-width: 1025px) {
+  html body .site-header .site-header__inner .site-header__back-kit { left: calc(var(--mn-panel-r, 320px) + 10px) !important; }
+}
+
+/* Hi-vis colour tag (.kit-hivis, in global.css) needs its full width. */
+html body .kit-builder .kit-card__body > .kit-card__colour--hivis { max-width: none !important; overflow: visible !important; }
+
+/* Regular ordering (no kit): cart lines carry − qty + and a remove ×. Prices are
+   hidden on this site, so the empty price column is dropped to give the product
+   name the room. */
+html body .checkout-page.checkout-page--electrical .cart-drawer__summary-item.gift-line:not(.gift-line--fixed) {
+  grid-template-columns: 48px minmax(0, 1fr) auto 18px !important;
+}
+html body .checkout-page.checkout-page--electrical .gift-line:not(.gift-line--fixed) .gift-line__price:empty { display: none !important; }
+
+/* Regular product cards on this site: the full product title, at one size on
+   every card, wrapping onto a second line (the catalog's fit-to-one-line script
+   squeezed the long safety-gear names down to tiny, uneven text). */
+html body .product-card .product-card__name,
+html body .product-card .product-card__name .product-card__name-text {
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  font-size: 17.64px !important; /* the kit cards' title size */
+  letter-spacing: normal !important;
+  line-height: 1.25 !important;
+  transform: none !important;
+}
+html body .product-card .product-card__name { min-height: 2.5em; display: block !important; -webkit-line-clamp: unset !important; }
+html body .product-card .product-card__name-row { height: auto !important; max-height: none !important; overflow: visible !important; }
+/* Brand logo tab in the corner of a regular product card (as on the kit cards). */
+html body .product-card .product-card__brand.kit-card__brand--logo {
+  display: inline-flex !important; align-items: center; left: 0; bottom: 0;
+  padding: 6px 9px 5px !important; background: #ffffff !important; line-height: 0;
+  height: auto !important; min-height: 0 !important; top: auto !important;
+}
+html body .product-card .product-card__image .kit-card__brand--logo img { display: block; position: static !important; inset: auto !important; transform: none !important; width: auto !important; max-width: none !important; height: 15px !important; object-fit: contain; }
+html body .product-card .product-card__image .kit-card__brand--watson img { height: 13px !important; }
+html body .product-card .product-card__image .kit-card__brand--viking img { height: 25px !important; }
+html body .product-card .kit-card__brand--pip img { height: 14px !important; }
+html body .product-card .product-card__image .kit-card__brand--pyramex img { height: 11px !important; }
+
+/* Home (product cards): no reserved extra grid height, so the page ends — and
+   the footer sits — at the same baseline as the product page (the panel
+   column's own min-height). */
+html body .home-catalog--electrical .home-catalog__inner > .apparel-grid { min-height: 0 !important; align-content: start; }
+
+/* Cards whose swatches are an option other than colour (TruFlex lenses): the
+   row is two equal columns — frame colour in the first, and the lens swatches
+   start the second, with the selected lens named to their right. */
+html body .product-card .product-card__colors--frame .product-card__color-dot { cursor: default; pointer-events: none; }
+html body .product-card .product-card__colors--frame,
+html body .product-card .product-card__colors--options {
+  flex: 0 0 50% !important; width: 50% !important; max-width: 50% !important; min-width: 0;
+  margin-left: 0 !important; margin-right: 0 !important; box-sizing: border-box;
+}
+html body .product-card .product-card__colors--options {
+  display: inline-flex !important; align-items: center; gap: 6px; justify-content: flex-start;
+}
+html body .product-card .product-card__colors--options .product-card__color-dot { display: block !important; flex: 0 0 auto; }
+html body .product-card .product-card__option-name { font-size: 0.8rem; color: var(--ce-gray-500, #6b7280); white-space: nowrap; margin-left: 2px; overflow: hidden; text-overflow: ellipsis; }
+
+/* ── Safety-gear product page (.pdp-kit): brand line, short title, colour /
+   item-code line, certification badges, check-marked features, labelled
+   option cards, one buy row. ── */
+html body .pdp-kit .pdp-kit__brand { font-size: 0.74rem !important; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #2e698e; margin: 0 0 4px; }
+html body .pdp-kit .product-modal__name { margin: 0 0 8px !important; letter-spacing: -0.01em; }
+html body .pdp-kit .pdp-kit__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 0 0 14px; font-size: 0.9rem; color: #4b4f54; }
+html body .pdp-kit .pdp-kit__colour { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; color: #26292c; }
+html body .pdp-kit .pdp-kit__swatch { width: 14px; height: 14px; border-radius: 3px; border: 1px solid rgba(0, 0, 0, 0.25); flex: 0 0 auto; }
+html body .pdp-kit .pdp-kit__code { color: #6a6f75; }
+html body .pdp-kit .pdp-kit__colour + .pdp-kit__code,
+html body .pdp-kit .kit-hivis + .pdp-kit__code { padding-left: 14px; border-left: 1px solid #c9c9c7; }
+html body .pdp-kit .pdp-kit__certs { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 16px; padding: 0; }
+html body .pdp-kit .pdp-kit__certs li {
+  display: inline-flex; align-items: center; gap: 6px; margin: 0;
+  padding: 5px 10px 5px 8px; border-radius: 4px;
+  background: #fff; border: 1px solid #cfd6db; color: #1f4a66;
+  font-size: 0.8rem !important; font-weight: 600; line-height: 1.2; white-space: nowrap;
+}
+html body .pdp-kit .pdp-kit__certs svg { color: #2e698e; flex: 0 0 auto; }
+html body .pdp-kit .pdp-kit__features {
+  list-style: none; margin: 0 0 14px; padding: 14px 0 0; border-top: 1px solid #d6d6d4;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 7px 24px;
+}
+html body .pdp-kit .pdp-kit__features li { display: flex; align-items: flex-start; gap: 9px; margin: 0; font-size: 0.95rem !important; line-height: 1.35; color: #26292c; }
+html body .pdp-kit .pdp-kit__features svg { color: #2e698e; flex: 0 0 auto; margin-top: 3px; }
+html body .pdp-kit .pdp-kit__material {
+  display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: baseline;
+  margin: 0 0 18px; padding: 10px 0; border-top: 1px solid #d6d6d4; border-bottom: 1px solid #d6d6d4;
+  font-size: 0.88rem; line-height: 1.4; color: #4b4f54;
+}
+html body .pdp-kit .pdp-kit__material strong { font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: #6a6f75; }
+/* Option cards (lens): a mini photo + name each. */
+html body .pdp-kit .pdp-kit__opts { display: flex; flex-wrap: wrap; gap: 8px; }
+html body .pdp-kit .pdp-kit__opt {
+  display: inline-flex; align-items: center; gap: 10px; cursor: pointer;
+  padding: 5px 16px 5px 5px; min-height: 0; height: auto;
+  background: #fff; border: 1.5px solid #cfcfcd; border-radius: 6px;
+  font: inherit; font-size: 0.92rem; font-weight: 600; color: #26292c;
+  transition: border-color 0.12s, box-shadow 0.12s;
+}
+html body .pdp-kit .pdp-kit__opt img { display: block; width: 58px; height: 44px; object-fit: contain; border-radius: 3px; background: #fff; }
+html body .pdp-kit .pdp-kit__opt:hover { border-color: #8fa9ba; }
+html body .pdp-kit .pdp-kit__opt.active { border-color: #2e698e; box-shadow: 0 0 0 1px #2e698e; color: #1f4a66; }
+html body .pdp-kit .pdp-kit__opt:focus-visible { outline: 2px solid #2e698e; outline-offset: 2px; }
+/* Buy row: quantity beside a wide Add to Cart. */
+html body .pdp-kit .product-modal__actions { display: flex !important; align-items: stretch; gap: 12px; margin-top: 20px !important; padding-top: 18px; border-top: 1px solid #d6d6d4; }
+html body .pdp-kit .product-modal__actions .product-modal__qty-group { margin: 0 !important; padding: 0 !important; display: flex; align-items: center; flex: 0 0 auto; }
+html body .pdp-kit .product-modal__actions .product-modal__qty-group .product-modal__label { display: none !important; }
+html body .pdp-kit .product-modal__actions .product-modal__qty { height: 46px; background: #fff; border: 1px solid #cfcfcd; border-radius: 6px; padding: 0 4px; align-items: center; }
+html body .pdp-kit .product-modal__actions .product-modal__qty-btn { border: 0 !important; background: transparent !important; box-shadow: none !important; }
+html body .pdp-kit .product-modal__actions .product-modal__add { flex: 0 0 auto; min-width: 190px; height: 46px !important; justify-content: center; }
+@media (max-width: 700px) {
+  html body .pdp-kit .pdp-kit__features { grid-template-columns: 1fr; }
+  html body .pdp-kit .product-modal__actions .product-modal__add { flex: 1 1 auto; }
+}
+html body .home-catalog--electrical .pdp-kit .pdp-kit__material,
+html body .home-catalog--electrical .pdp-kit .pdp-kit__material span { font-size: 0.88rem !important; }
+html body .home-catalog--electrical .pdp-kit .pdp-kit__material strong { font-size: 0.72rem !important; }
+/* the option cards carry their own names, so the label doesn't repeat it */
+html body .pdp-kit .product-modal__field:has(.pdp-kit__opts) .product-modal__color-inline { display: none; }
+/* Desktop: a larger photo column (was a fixed ~375px) with bigger thumbnails. */
+@media (min-width: 1025px) {
+  html body .home-catalog--electrical .home-catalog__pdp-main .product-modal__layout:has(.pdp-kit) { grid-template-columns: minmax(0, 44fr) minmax(0, 56fr) !important; }
+  html body .home-catalog--electrical .home-catalog__pdp-main .product-modal__layout:has(.pdp-kit) .product-thumbs__item { width: 56px !important; height: 56px !important; flex: 0 0 56px !important; }
+  html body .home-catalog--electrical .pdp-kit { padding: 26px 32px 30px !important; }
+}
+/* The glasses are wide: never crop them when the photo column is taller than wide (tablets). */
+html body .home-catalog--electrical .product-carousel__slide[src*="pyramex-truflex"] { object-fit: contain !important; }
+@media (max-width: 1024px) { html body .pdp-kit .pdp-kit__features { grid-template-columns: 1fr; } }
+/* No size / option picker (helmet): the material's rule already closes the block. */
+html body .pdp-kit:not(:has(.product-modal__field:not(.product-modal__qty-group))) .product-modal__actions { border-top: 0; padding-top: 0; margin-top: 18px !important; }
+
+/* ── Phone + tablet footer (.mnk-foot). Desktop has the branding panel instead. ── */
+.mnk-foot { display: none; }
+@media (max-width: 1024px) {
+  /* short pages: the footer still sits at the bottom of the screen */
+  html body:has(.mnk-foot) { display: flex; flex-direction: column; min-height: 100dvh; }
+  html body:has(.mnk-foot) > main { flex: 1 0 auto; }
+  html body .mnk-foot {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px 28px; flex-wrap: wrap;
+    margin-top: 28px; padding: 22px 24px; box-sizing: border-box;
+    background: #fff; border-top: 1px solid #dcdcda; color: #4b4f54; font-size: 0.9rem;
+  }
+  html body:has(.checkout-page) .mnk-foot { display: none; }
+  html body .mnk-foot__brand { display: flex; align-items: center; gap: 14px; }
+  html body .mnk-foot__brand img { display: block; width: 132px; height: auto; }
+  html body .mnk-foot__brand span { padding-left: 14px; border-left: 1px solid #cfcfcd; font-size: 0.74rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #2e698e; }
+  html body .mnk-foot__contact { display: flex; flex-direction: column; gap: 2px; }
+  html body .mnk-foot__label { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #8a8f94; }
+  html body .mnk-foot__contact a { color: #2e698e; font-weight: 600; text-decoration: none; }
+  html body .mnk-foot__contact a:hover { text-decoration: underline; }
+  html body .mnk-foot__locale {
+    display: inline-flex; align-items: center; gap: 7px; height: 38px; padding: 0 14px; cursor: pointer;
+    background: #fff; border: 1.5px solid #cfcfcd; border-radius: 6px; font: inherit; font-size: 0.86rem; font-weight: 600; color: #26292c;
+  }
+  html body .mnk-foot__locale:focus-visible { outline: 2px solid #2e698e; outline-offset: 2px; }
+}
+@media (max-width: 600px) {
+  html body .mnk-foot { flex-direction: column; align-items: flex-start; gap: 16px; padding: 22px 16px 24px; margin-top: 20px; }
+}
+@media (max-width: 1024px) {
+  /* the page's grey runs all the way down to the footer (no white band) */
+  html body:has(.mnk-foot) > main { background: rgb(240, 240, 238); }
+  html body .mnk-foot { margin-top: 0; }
+}
+/* Quantity can be typed: the number is an input styled like the old read-only value. */
+html body .product-modal__qty .product-modal__qty-input {
+  width: 3.2ch; min-width: 34px; box-sizing: content-box; padding: 0 2px; margin: 0;
+  border: 0; border-radius: 3px; background: transparent; outline: none;
+  font: inherit; font-weight: 700; color: inherit; text-align: center; -moz-appearance: textfield;
+}
+html body .product-modal__qty .product-modal__qty-input:focus-visible { box-shadow: 0 0 0 2px #2e698e; background: #fff; }
+
+/* ── Login gate lockup: larger and higher; APPAREL's capitals are the same
+   height as the MODERN NIAGARA letters (0.0948 × logo width), in a light weight. ── */
+html body .login-modal .login-card .login-card__brand.brand-cluster.mnk-lockup.mnk-lockup.mnk-lockup--stacked { --lw: 354px; } /* = the sign-in form's width */
+html body .login-modal .login-card .login-card__brand.brand-cluster.mnk-lockup.mnk-lockup--stacked .mnk-sub {
+  font-size: calc(var(--lw) * 0.1354) !important;   /* Montserrat caps = 0.70em */
+  font-weight: 300 !important;
+  /* same cap height as the wordmark, but the word is ~10% wider than it at that
+     size — so tighten the tracking a hair and narrow it to end under the A of NIAGARA */
+  letter-spacing: -0.02em !important;
+  transform: scaleX(0.91); transform-origin: calc(var(--lw) * 0.426) 50%;
+  white-space: nowrap; overflow: visible;
+  margin-top: calc(var(--lw) * -0.074) !important;  /* same gap as between MODERN and NIAGARA */
+}
+@media (min-width: 1024px) {
+  html body .login-modal--split .login-card .login-card__brand.brand-cluster.mnk-lockup.mnk-lockup--stacked { margin-bottom: 56px !important; }
+  html body .login-modal--split .login-card { padding-bottom: 14vh !important; }
+}
+@media (max-width: 1023px) {
+  html body .login-modal .login-card .login-card__brand.brand-cluster.mnk-lockup.mnk-lockup.mnk-lockup--stacked { --lw: 220px; }
+}
+@media (max-width: 600px) {
+  html body .login-modal .login-card .login-card__brand.brand-cluster.mnk-lockup.mnk-lockup.mnk-lockup--stacked { --lw: 250px; }
+}
+html body .login-modal .login-card .login-card__brand.brand-cluster.mnk-lockup.mnk-lockup--stacked,
+html body .login-modal .login-card .login-card__brand.brand-cluster.mnk-lockup.mnk-lockup--stacked .mnk-logo { width: var(--lw) !important; max-width: none !important; height: auto !important; }
+html body .login-modal .login-card .login-card__brand.brand-cluster.mnk-lockup.mnk-lockup--stacked { margin-left: auto !important; margin-right: auto !important; }
+/* The van slide is gone: the one remaining photo shows at every width (tablets
+   used to show the van only and hid this slide). */
+html body .login-modal--split .login-modal__carousel .login-modal__slide.login-modal__slide:not(.login-modal__slide--wide) { display: block !important; opacity: 1 !important; }
+html body .login-modal--split .login-modal__carousel { cursor: default !important; }
+/* Login gate (desktop): more breathing room either side of the sign-in content. */
+@media (min-width: 1024px) {
+  html body .login-modal--split .login-card { padding-left: 64px !important; padding-right: 64px !important; }
+  html body .login-modal--split .login-card form { padding-left: 0 !important; padding-right: 0 !important; }
+}
+/* Login gate (desktop): a slightly narrower sign-in column (34% -> 31%); the
+   lockup always spans the column's content width, i.e. the form's width. */
+@media (min-width: 1024px) {
+  html body .login-modal--split .login-modal__form-pane { flex: 0 0 31% !important; container-type: inline-size; }
+  html body .login-modal--split .login-modal__carousel { flex: 1 1 69% !important; }
+  html body .login-modal--split .login-card { padding-left: 56px !important; padding-right: 56px !important; }
+  html body .login-modal .login-card .login-card__brand.brand-cluster.mnk-lockup.mnk-lockup.mnk-lockup--stacked { --lw: calc((100cqw - 112px) * 0.8); } /* 80% of the form width, centred */
+}
+/* Gloves photo runs edge to edge in its file; inset it so it sits in the frame
+   like the vest and helmet do. */
+html body .home-catalog--electrical .product-carousel__slide[src*="watson-369-stealth-phantom.webp"] { padding: 7% !important; box-sizing: border-box; object-fit: contain !important; }
+/* Products with thumbnails (gloves, glasses): photo + thumbnail strip together
+   take the same square the single-photo products (vest, helmet) use, so the
+   photo column never runs lower than theirs. */
+@media (min-width: 1025px) {
+  html body .home-catalog--electrical .home-catalog__pdp-main .product-modal__layout:has(.pdp-kit) .product-image-row:has(.product-thumbs) {
+    aspect-ratio: 1 / 1 !important; height: auto !important; align-self: start !important; overflow: hidden;
+  }
+  html body .home-catalog--electrical .home-catalog__pdp-main .product-modal__layout:has(.pdp-kit) .product-image-row:has(.product-thumbs) .product-carousel {
+    flex: 1 1 0 !important; min-height: 0 !important; height: auto !important; aspect-ratio: auto !important; width: 100% !important;
+  }
+  html body .home-catalog--electrical .home-catalog__pdp-main .product-modal__layout:has(.pdp-kit) .product-image-row:has(.product-thumbs) .product-thumbs { flex: 0 0 auto !important; }
+  /* the glasses' graphics are grey squares: the bars beside them match that grey */
+  html body .home-catalog--electrical .product-carousel:has(.product-carousel__slide[src*="pyramex-truflex"]) { background: #ececec !important; }
+}
+/* Pyramex's graphics already carry the PYRAMEX bar: no second brand tab over them. */
+html body .kit-pdp-brand.kit-pdp-brand--pyramex { display: none !important; }

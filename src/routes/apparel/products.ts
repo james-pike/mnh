@@ -6,7 +6,7 @@ import type { Locale } from "../../i18n";
 export const allProducts = [
   {
     "sku": "MNK-1",
-    "name": "Viking 5-Point Tear Away Safety Vest - Safety Orange",
+    "name": "Viking 5-Point Tear Away Safety Vest (4\" Striping) - Hi-Vis Orange",
     "category": "Safety Vests",
     "sizes": "S/M - 4XL/5XL",
     "badge": "",
@@ -19,7 +19,7 @@ export const allProducts = [
       "/kit/viking-6125o-orange.webp"
     ],
     "material": "Soft breathable polyester mesh; 2in Vi-brance reflective material in 4in contrasting tape",
-    "details": "CSA Z96-22 Class 2 Level 2 (Class 3 with matching arm and leg bands), ANSI/ISEA 107-2020 Type R Class 2 (not FR), 5-point hook-and-loop tear away design, 4 front pockets, Dual reflective chest straps, Safety D-string slot access, #6125O",
+    "details": "CSA Z96-22 Class 2 Level 2, Class 3 with matching arm and leg bands, ANSI/ISEA 107-2020 Type R Class 2 (not FR), 5-point hook-and-loop tear away design, 4 front pockets, Dual reflective chest straps, Safety D-string slot access, #6125O",
     "portals": [
       "electrical"
     ]
@@ -47,27 +47,34 @@ export const allProducts = [
   },
   {
     "sku": "MNK-3",
-    "name": "Anti-Fog Safety Glasses - Clear",
+    "name": "Pyramex TruFlex Safety Glasses - Black-Grey",
     "category": "Safety",
     "sizes": "One Size",
     "badge": "",
     "colors": [
-      "#1a1a18"
+      "#e3ebf0",
+      "#7d8388"
     ],
     "price": 0,
-    "img": "/kit/glasses.svg",
+    "img": "/kit/pyramex-truflex-clear-lens-angle.webp",
     "imgs": [
-      "/kit/glasses.svg"
+      "/kit/pyramex-truflex-clear-lens-features-1.webp",
+      "/kit/pyramex-truflex-clear-lens-features-2.webp",
+      "/kit/pyramex-truflex-clear-lens-features-3.webp",
+      "/kit/pyramex-truflex-clear-lens-sizing.webp",
+      "/kit/pyramex-truflex-grey-lens-features-1.webp",
+      "/kit/pyramex-truflex-grey-lens-features-2.webp",
+      "/kit/pyramex-truflex-grey-lens-sizing.webp"
     ],
-    "material": "Placeholder — polycarbonate lens",
-    "details": "Placeholder product, CSA Z94.3 / ANSI Z87.1+, Anti-fog and anti-scratch coating",
+    "material": "Polycarbonate lens and frame; TPR nose pads; non-slip TPE temple grips",
+    "details": "H2X anti-fog / anti-scratch / anti-static lens, CSA Z94.3-20 certified, ANSI/ISEA Z87.1-2020+ high impact, UV protection (U6), Scratch-resistant wraparound lens, Adjustable nose piece and temples, Vented half frame for airflow, Lightweight: 23.8 g, #SBG11310DT, #SBG11320DT",
     "portals": [
       "electrical"
     ]
   },
   {
     "sku": "MNK-5",
-    "name": "PIP Rocky Industrial Climbing Helmet - Gray",
+    "name": "PIP Rocky Industrial Climbing Helmet - Grey",
     "category": "Safety",
     "sizes": "One Size",
     "badge": "",
@@ -80,7 +87,7 @@ export const allProducts = [
       "/kit/pip-rocky-280-hp142r-09-grey-mn.webp"
     ],
     "material": "Ultra lightweight polycarbonate / ABS shell, hi-density foam impact liner, 4-point nylon suspension",
-    "details": "Black Modern Niagara logo, CSA Z94.1-15 and ANSI Z89.1-2014 Type II, Class E electrical insulation (20,000 volts), 4-point quick release suspension with dual position height adjustment, Double-layer woven nylon chin strap, Padding above the brow line / crown / back of head, SURE-LOCK non-slip wheel ratchet, Universal accessory slots for eye / face / hearing protection, Foam liner absorbs front / side / rear impacts, #280-HP142R-09",
+    "details": "Black Modern Niagara logo, CSA Z94.1-15 / ANSI Z89.1-2014 Type II, Class E electrical insulation (20 kV), 4-point quick release suspension, 2 height positions, Double-layer nylon chin strap, Brow / crown / rear padding, SURE-LOCK non-slip wheel ratchet, Slots for eye / face / hearing protection, Foam liner for front / side / rear impacts, #280-HP142R-09",
     "portals": [
       "electrical"
     ]
@@ -99,11 +106,14 @@ export function badgeClass(badge: string) {
 const colorNames: Record<string, Record<string, string>> = {
   "#00703c": { en: "Green", fr: "Vert" },
   "#1a1a18": { en: "Black", fr: "Noir" },
+  "#1c1c1c": { en: "Black-Grey", fr: "Noir-gris" }, // Pyramex TruFlex frame (MNK-3)
+  "#e3ebf0": { en: "Clear Lens", fr: "Lentille claire" }, // Pyramex TruFlex (MNK-3) #SBG11310DT
+  "#7d8388": { en: "Grey Lens", fr: "Lentille grise" }, // Pyramex TruFlex (MNK-3) #SBG11320DT
   "#ffffff": { en: "White", fr: "Blanc" },
   "#2c3e50": { en: "Navy", fr: "Marine" },
   "#6e6e6e": { en: "Grey", fr: "Gris" },
   "#a1a8b0": { en: "Grey", fr: "Gris" }, // towel grey (matches the SM blank swatch)
-  "#ff6600": { en: "Safety Orange", fr: "Orange sécurité" },
+  "#ff6600": { en: "Hi-Vis Orange", fr: "Orange haute visibilité" },
   "#94a3b8": { en: "Silver", fr: "Argent" },
   "#4a4a4a": { en: "Charcoal", fr: "Charbon" },
   "#6b8bb0": { en: "Solace Blue", fr: "Bleu Solace" },
@@ -310,3 +320,37 @@ export function expandSizes(sizes: string): string[] {
   if (start === -1 || end === -1) return [sizes];
   return order.slice(start, end + 1);
 }
+
+// Hi-vis colours: their name is shown as a highlighted tag in the colour itself
+// (kit cards and product page) instead of a swatch + plain name.
+export const HI_VIS_COLORS = new Set(["#ff6600"]);
+export const isHiVisColor = (hex: string | null | undefined) => !!hex && HI_VIS_COLORS.has(hex.toLowerCase());
+
+// Products whose colour options are really separate manufacturer part numbers
+// (e.g. the TruFlex lens options): the selected option's own detail list and
+// "#code" replace the product's shared `details` on its product page and in the cart.
+export const COLOR_DETAILS: Record<string, Record<string, string>> = {
+  "MNK-3": {
+    "#e3ebf0": "Clear lens: H2X anti-fog / anti-scratch / anti-static, CSA Z94.3-20 certified, ANSI/ISEA Z87.1-2020+ high impact, UV protection (U6), Scratch-resistant wraparound lens, Adjustable nose piece and temples, Vented half frame for airflow, Lightweight: 23.8 g, #SBG11310DT",
+    "#7d8388": "Grey lens (29% max visible light): H2X anti-fog / anti-scratch / anti-static, CSA Z94.3-20 certified, ANSI/ISEA Z87.1-2020+ high impact, UV protection (U6), Scratch-resistant wraparound lens, Adjustable nose piece and temples, Vented half frame for airflow, Lightweight: 23.8 g, #SBG11320DT",
+  },
+};
+export const detailsFor = (p: { sku: string; details?: string }, color?: string | null): string =>
+  (color && COLOR_DETAILS[p.sku]?.[color.toLowerCase()]) || p.details || "";
+
+// Products whose `colors` are an OPTION other than the product's colour (the
+// TruFlex lenses): this is the product's actual colour. Cards show it in the
+// bottom-left corner (swatch + name) and move the option swatches to the right.
+export const FRAME_COLORS: Record<string, string> = { "MNK-3": "#1c1c1c" };
+
+// Plain product shot per option, for small thumbnails (catalog card, the lens
+// buttons, the cart line). The TruFlex gallery itself only holds Pyramex's
+// annotated graphics, which are unreadable at thumbnail size.
+export const COLOR_THUMBS: Record<string, Record<string, string>> = {
+  "MNK-3": {
+    "#e3ebf0": "/kit/pyramex-truflex-clear-lens-angle.webp",
+    "#7d8388": "/kit/pyramex-truflex-grey-lens-angle.webp",
+  },
+};
+export const thumbFor = (sku: string, color?: string | null): string | undefined =>
+  color ? COLOR_THUMBS[sku]?.[color.toLowerCase()] : undefined;

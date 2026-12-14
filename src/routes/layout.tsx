@@ -89,8 +89,11 @@ export function getLoginType(cookie: Cookie): LoginType {
   // ports) counts as logged out, so this site never shows the full catalog.
   if (val === "electrical") return "electrical";
   // Local dev server only (vite dev; false in every production build): skip the
-  // password and open the kit directly.
-  if (import.meta.env.DEV) return "electrical";
+  // password and open the kit directly. Start it with VITE_SHOW_LOGIN=1 to see
+  // and test the login gate locally instead.
+  // Logging out locally sets mnk_dev_out, so the login gate does show after a
+  // logout (until the next login) — otherwise logout would appear to do nothing.
+  if (import.meta.env.DEV && !import.meta.env.VITE_SHOW_LOGIN && cookie.get("mnk_dev_out")?.value !== "1") return "electrical";
   return null;
 }
 
@@ -121,6 +124,7 @@ export const useLogin = routeAction$(
       return fail(401, { message: "Invalid password" });
     }
 
+    cookie.delete("mnk_dev_out", { path: "/" });
     cookie.set(AUTH_COOKIE, granted, {
       path: "/",
       httpOnly: true,
@@ -137,6 +141,7 @@ export const useLogin = routeAction$(
 
 export const useLogout = routeAction$(async (_, { cookie, redirect }) => {
   cookie.delete(AUTH_COOKIE, { path: "/" });
+  if (import.meta.env.DEV) cookie.set("mnk_dev_out", "1", { path: "/" });
   // Always land on the home page (which shows the login gate), whatever page
   // the logout button was pressed on.
   throw redirect(303, "/");
@@ -602,7 +607,7 @@ function menuItemName(name: string, colors?: string[]): string {
   }
   // A spaced " - Word(s)" tail that isn't one of its swatch names (e.g. a colour
   // the catalog names differently): still a colour label, so drop it.
-  const m = n.match(/^(.*\S)\s+[-–]\s+([A-Za-z][A-Za-z /]{1,24})$/);
+  const m = n.match(/^(.*\S)\s+[-–]\s+([A-Za-z][A-Za-z /-]{1,24})$/);
   return m ? m[1].trim() : n;
 }
 
@@ -646,6 +651,11 @@ export default component$(() => {
     const p = loc.url.pathname;
     return /^\/(cart|checkout)\/?$/.test(p);
   });
+  // Product page: a single path segment that isn't one of the app's own routes.
+  const isPdp = useComputed$(() => {
+    const m = loc.url.pathname.match(/^\/([^/]+)\/?$/);
+    return !!m && !/^(cart|checkout|apparel|api|logout|privacy)$/.test(m[1]);
+  });
   const loginAction = useLogin();
   const orderAction = useSubmitOrder();
 
@@ -654,7 +664,6 @@ export default component$(() => {
   // Login modal background carousel: cross-fade the two hero slides on the right
   // pane while the login modal is open (autoplay wired up in a visible task).
   // Autoplay runs every 6s and only pauses while the sign-in form is focused.
-  const loginHeroIndex = useSignal(0);
   const loginCarouselPaused = useSignal(false);
   const loginTypingTimer = useSignal(0);
   // Pause the carousel while actively typing, then resume after a short idle —
@@ -1327,18 +1336,6 @@ export default component$(() => {
     });
   }, { strategy: "document-ready" });
 
-  // Login carousel autoplay: cross-fade the two hero slides every 6s while the
-  // login modal is open. Stops (and is torn down) once the modal closes.
-  // eslint-disable-next-line qwik/no-use-visible-task
-  useVisibleTask$(({ track, cleanup }) => {
-    if (!track(() => showLogin.value)) return;
-    loginCarouselPaused.value = false; // clear any stale pause when the modal opens
-    const id = setInterval(() => {
-      if (loginCarouselPaused.value) return;
-      loginHeroIndex.value = (loginHeroIndex.value + 1) % 2;
-    }, 10000);
-    cleanup(() => clearInterval(id));
-  }, { strategy: "document-ready" });
 
 
   // Close modal and unlock scroll on successful login
@@ -1428,7 +1425,7 @@ export default component$(() => {
                   <span>{locale.value === "en" ? "FR" : "EN"}</span>
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg>
                 </button>
-                <div class="login-card__brand brand-cluster mnk-lockup">
+                <div class="login-card__brand brand-cluster mnk-lockup mnk-lockup--stacked">
                   <img class="mnk-logo" src="/logos/mn-logo-white.png" width="496" height="169" alt="Modern Niagara" /><span class="mnk-sub">{t("logo.apparel", locale.value).toUpperCase()}</span>
                 </div>
                 </div>
@@ -1464,46 +1461,12 @@ export default component$(() => {
                   </button>
                 </Form>
               </div>
-              {/* Desktop slide dots (bottom-right of the sign-in pane). */}
-              <div class="login-modal__dots login-modal__dots--desk">
-                <button
-                  type="button"
-                  class={`login-modal__dot ${loginHeroIndex.value === 0 ? "is-active" : ""}`}
-                  aria-label="Show slide 1"
-                  onClick$={() => { loginHeroIndex.value = 0; }}
-                />
-                <button
-                  type="button"
-                  class={`login-modal__dot ${loginHeroIndex.value === 1 ? "is-active" : ""}`}
-                  aria-label="Show slide 2"
-                  onClick$={() => { loginHeroIndex.value = 1; }}
-                />
-              </div>
             </div>
-            <div class="login-modal__carousel"
-              onClick$={() => { loginHeroIndex.value = (loginHeroIndex.value + 1) % 2; }}
-            >
-              <img src="/hero-van.webp" alt="" width="1000" height="1008"
-                   loading="eager" decoding="sync"
-                   class={`login-modal__slide login-modal__slide--wide ${loginHeroIndex.value === 0 ? "is-active" : ""}`} />
+            {/* One photo now (the van slide was removed), so no carousel, dots or autoplay. */}
+            <div class="login-modal__carousel">
               <img src="/hero.jpg" alt="" width="1600" height="900"
                    loading="eager" decoding="sync"
-                   class={`login-modal__slide ${loginHeroIndex.value === 1 ? "is-active" : ""}`} />
-              {/* Mobile/tablet slide dots (on the photo, as in the template). */}
-              <div class="login-modal__dots login-modal__dots--mob" stoppropagation:click>
-                <button
-                  type="button"
-                  class={`login-modal__dot ${loginHeroIndex.value === 0 ? "is-active" : ""}`}
-                  aria-label="Show slide 1"
-                  onClick$={() => { loginHeroIndex.value = 0; }}
-                />
-                <button
-                  type="button"
-                  class={`login-modal__dot ${loginHeroIndex.value === 1 ? "is-active" : ""}`}
-                  aria-label="Show slide 2"
-                  onClick$={() => { loginHeroIndex.value = 1; }}
-                />
-              </div>
+                   class="login-modal__slide is-active" />
             </div>
             </div>
           </div>
@@ -1544,7 +1507,7 @@ export default component$(() => {
           </nav>
           {/* Kit checkout, desktop: "Back to Safety Kit" lives in the header
               (to the right of the side panel) instead of inside the card. */}
-          {loginType.value === "electrical" && isCheckout.value && (
+          {loginType.value === "electrical" && (isCheckout.value || isPdp.value) && (
             <Link href="/" class="site-header__back-kit">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
               <span>{t("cart.backtokit", locale.value)}</span>
@@ -1904,6 +1867,25 @@ export default component$(() => {
         <Slot />
       </main>
 
+      {/* Phones + tablets (no branding panel there): a real footer — lockup,
+          what the site is, contact and the language switch. CSS shows it at
+          ≤1024px only; the thin blue stripe below it is the old footer. */}
+      {loginType.value === "electrical" && (
+        <div class="mnk-foot" role="contentinfo">
+          <div class="mnk-foot__brand">
+            <img src="/logos/mn-logo-dark.png" width="496" height="169" alt="Modern Niagara" loading="lazy" decoding="async" />
+            <span>{locale.value === "fr" ? "Équipement de sécurité" : "Safety Gear"}</span>
+          </div>
+          <div class="mnk-foot__contact">
+            <span class="mnk-foot__label">Contact</span>
+            <a href="mailto:info@modernniagaraapparel.ca">info@modernniagaraapparel.ca</a>
+          </div>
+          <button type="button" class="mnk-foot__locale" onClick$={toggleLocale} aria-label={locale.value === "en" ? "Français" : "English"}>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.300 15.300 0 0 1 4 10 15.300 15.300 0 0 1-4 10 15.300 15.300 0 0 1-4-10 15.300 15.300 0 0 1 4-10z"/></svg>
+            {locale.value === "en" ? "Français" : "English"}
+          </button>
+        </div>
+      )}
       <footer class="site-footer">
         <div class="site-footer__inner">
           <div class={`site-footer__brand brand-cluster mnk-lockup${loginType.value === "gift" ? " site-footer__brand--gift" : ""}`}>

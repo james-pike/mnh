@@ -10,7 +10,7 @@
  */
 import { component$, useStore, useSignal, useContext, useVisibleTask$, $ } from "@builder.io/qwik";
 import { Link, useNavigate } from "@builder.io/qwik-city";
-import { allProducts, colorName } from "../../routes/apparel/products";
+import { allProducts, colorName, isHiVisColor } from "../../routes/apparel/products";
 import { expandSizes } from "../../routes/apparel/utils";
 import { LoginTypeContext } from "../../routes/layout";
 import { LocaleContext } from "../../i18n";
@@ -29,7 +29,7 @@ const PICKS: Record<string, Pick> = {
   // Modern Niagara kit site — PLACEHOLDER products.
   "MNK-1": { kind: "size", sizes: expandSizes("S/M - 4XL/5XL") }, // Viking 6125O 5-Point Tear Away Safety Vest
   "MNK-2": { kind: "size", sizes: expandSizes("XS - 2XL") }, // Watson 369 Stealth Phantom
-  "MNK-3": { kind: "one" }, // Anti-Fog Safety Glasses
+  "MNK-3": { kind: "one" }, // Pyramex TruFlex safety glasses (clear / grey lens)
   "MNK-5": { kind: "one" }, // PIP Rocky climbing helmet (#280-HP142R-09)
 };
 
@@ -62,11 +62,18 @@ const FIT_FR: Record<string, string> = { Regular: "Régulier", Tall: "Grand" };
 const SIZE_WORDS: Record<string, string> = { XS: "X-Small", S: "Small", M: "Medium", L: "Large", XL: "X-Large" };
 const sizeWord = (loc: string, s: string) => (loc === "fr" ? s : SIZE_WORDS[s] ?? s);
 const short = (_loc: string, sku: string) => SHORT[sku]; // kit item words stay English
-const baseName = (n: string) => n.replace(/\s+-\s+[^-]+$/, "");
+const baseName = (n: string) => n.replace(/\s+-\s+(?:(?!\s-\s).)+$/, "");
 // Kit cards show the brand as a small tab above the title (like the catalog's
 // product cards), so it's taken out of the card title. (Local map: importing
 // the catalog's brandOf would be a circular import.)
-const KIT_BRAND: Record<string, string> = { "MNK-1": "Viking", "MNK-2": "Watson", "MNK-5": "PIP" };
+const KIT_BRAND: Record<string, string> = { "MNK-1": "Viking", "MNK-2": "Watson", "MNK-5": "PIP", "MNK-3": "Pyramex" };
+// Brand logos for the tab on each card (the logo carries the name, so no text).
+const KIT_BRAND_LOGO: Record<string, { src: string; w: number; h: number }> = {
+  "MNK-1": { src: "/brand-logos/viking.png", w: 267, h: 96 },
+  "MNK-2": { src: "/brand-logos/watson.png", w: 439, h: 96 },
+  "MNK-5": { src: "/brand-logos/pip.png", w: 356, h: 96 },
+  "MNK-3": { src: "/brand-logos/pyramex.png", w: 624, h: 59 },
+};
 const kitTitle = (sku: string, n: string) => {
   const b = KIT_BRAND[sku];
   return b ? baseName(n).replace(new RegExp(`^${b}\\s+`, "i"), "") : baseName(n);
@@ -138,12 +145,15 @@ export const KitBuilder = component$(() => {
     const fitAll = () => {
       for (const el of document.querySelectorAll<HTMLElement>(".kit-card__name")) {
         el.style.fontSize = ""; el.style.whiteSpace = ""; el.style.overflow = ""; el.style.minWidth = "";
+        el.style.marginLeft = ""; el.style.marginRight = ""; el.style.letterSpacing = ""; el.style.flexBasis = "";
         if (!window.matchMedia("(min-width: 1025px)").matches) continue;
-        el.style.whiteSpace = "nowrap"; el.style.overflow = "hidden"; el.style.minWidth = "0";
-        const base = parseFloat(getComputedStyle(el).fontSize);
+        // Desktop: larger titles that may wrap onto two lines; only a title that
+        // would need a third line shrinks (down to 80%) until it fits in two.
+        const cs = getComputedStyle(el);
+        const base = parseFloat(cs.fontSize);
+        const lh = parseFloat(cs.lineHeight) / base || 1.2;
         let px = base; let guard = 0;
-        while (el.scrollWidth > el.clientWidth + 0.5 && px > base * 0.8 && guard++ < 40) { px -= 0.25; el.style.fontSize = `${px}px`; }
-        if (el.scrollWidth > el.clientWidth + 0.5) { el.style.fontSize = ""; el.style.whiteSpace = ""; el.style.overflow = ""; el.style.minWidth = ""; }
+        while (el.scrollHeight > px * lh * 2 + 1 && px > base * 0.8 && guard++ < 40) { px -= 0.25; el.style.fontSize = `${px}px`; }
       }
     };
     fitAll();
@@ -210,8 +220,9 @@ export const KitBuilder = component$(() => {
 
   const items = kitProducts();
   const needing = items.filter((p) => PICKS[p.sku]?.kind !== "one");
-  const chosen = needing.filter((p) => isReady(p.sku, sel[p.sku])).length;
-  const allReady = chosen === needing.length;
+  const allReady = needing.every((p) => isReady(p.sku, sel[p.sku]));
+  // Progress counts every item; one-size items count as chosen from the start.
+  const chosen = items.filter((p) => isReady(p.sku, sel[p.sku])).length;
   // The kit in the cart matches what's picked here -> the bar becomes the
   // order summary with a Checkout button.
   // The bar no longer switches to a separate "Kit order" summary once the kit is
@@ -313,9 +324,8 @@ export const KitBuilder = component$(() => {
       <div class="kit-builder__grid">
         {items.map((p) => {
           const pk = PICKS[p.sku]; const v = sel[p.sku];
-          // Picked items show as done; the one-size cap joins them once the
-          // other three are all picked, so the kit lights up as a group.
-          const done = pk?.kind === "one" ? allReady : isReady(p.sku, v);
+          // One-size items have nothing to pick, so they show as done from the start.
+          const done = isReady(p.sku, v);
           const col = p.colors?.[0];
           return (
             <article class={`kit-card ${done ? "kit-card--done" : ""}`} key={p.sku} data-sku={p.sku}>
@@ -323,11 +333,17 @@ export const KitBuilder = component$(() => {
                 <img src={p.img} alt="" width="600" height="600" loading="eager" decoding="async" />
                 <span class="kit-card__qty">×{ELECTRICAL_FIXED_QTY[p.sku]}</span>
                 {done && <span class="kit-card__check" aria-label={L(loc, "Size chosen", "Taille choisie")}>✓</span>}
-                {KIT_BRAND[p.sku] && <span class="product-card__brand kit-card__brand">{KIT_BRAND[p.sku]}</span>}
+                {KIT_BRAND[p.sku] && <span class={`product-card__brand kit-card__brand ${KIT_BRAND_LOGO[p.sku] ? `kit-card__brand--logo kit-card__brand--${KIT_BRAND[p.sku].toLowerCase()}` : ""}`}>
+                  {KIT_BRAND_LOGO[p.sku]
+                    ? <img src={KIT_BRAND_LOGO[p.sku].src} alt={KIT_BRAND[p.sku]} width={KIT_BRAND_LOGO[p.sku].w} height={KIT_BRAND_LOGO[p.sku].h} />
+                    : KIT_BRAND[p.sku]}
+                </span>}
               </Link>
               <div class="kit-card__body">
                 <h3 class="kit-card__name"><Link href={`/${p.sku}/`} class="kit-card__name-btn">{kitTitle(p.sku, p.name)}</Link></h3>
-                {col && <div class="kit-card__colour"><span class="kit-card__swatch" style={{ background: col }} />{colorName(col, "en")}</div>}
+                {col && (isHiVisColor(col)
+                  ? <div class="kit-card__colour kit-card__colour--hivis"><span class="kit-hivis" style={{ background: col }}>{colorName(col, loc)}</span></div>
+                  : <div class="kit-card__colour"><span class="kit-card__swatch" style={{ background: col }} /><span class="kit-card__colour-name">{colorName(col, "en")}</span></div>)}
                 {/* Material line (shown on tablets, where list rows have room). */}
                 {(p as any).material && <p class="kit-card__spec"><strong>{L(loc, "Material:", "Matière :")}</strong> {(p as any).material}</p>}
                 {/* Size range (desktop + tablet; phones have no room). */}
@@ -361,14 +377,14 @@ export const KitBuilder = component$(() => {
             <div class="kit-bar__info">
               <span class="kit-bar__list"><span class="kit-bar__label">{L(loc, "Safety kit:", "Ensemble de sécurité :")}</span> {BAR_ORDER.map((sku) => `${ELECTRICAL_FIXED_QTY[sku]} ${short(loc, sku)}`).join(" · ")}</span>
               <span class={`kit-bar__status ${allReady ? "kit-bar__status--ok" : ""}`}>
-                {allReady ? L(loc, "All sizes chosen", "Toutes les tailles choisies") : L(loc, `Pick a size for each item · ${chosen} of ${needing.length}`, `Choisissez une taille pour chaque article · ${chosen} sur ${needing.length}`)}
+                {allReady ? L(loc, "All sizes chosen", "Toutes les tailles choisies") : L(loc, `Pick a size for each item · ${chosen} of ${items.length}`, `Choisissez une taille pour chaque article · ${chosen} sur ${items.length}`)}
               </span>
             </div>
             {/* The sizes chosen so far, listed in the bar's empty space as they're
-                picked (the one-size cap joins once the rest are chosen). */}
+                picked; one-size items are listed from the start. */}
             {chosen > 0 && (
               <span class="kit-bar__picked">
-                {BAR_ORDER.filter((sku) => (PICKS[sku]?.kind === "one" ? allReady : isReady(sku, sel[sku])))
+                {BAR_ORDER.filter((sku) => isReady(sku, sel[sku]))
                   .map((sku) => {
                     const sz = sizeLabel(sku, sel[sku]);
                     return `${ELECTRICAL_FIXED_QTY[sku]} ${short(loc, sku)}${sz && sz !== "One Size" ? ` (${szText(sz)})` : ""}`;
@@ -428,10 +444,10 @@ export const ElectricalBrandPanel = component$(() => {
       <img class="mnk-logo" src="/logos/mn-logo-dark.png" width="496" height="169" alt="Modern Niagara" />
       <span class="mnk-sub">{L(locale.value, "APPAREL", "VÊTEMENTS")}</span>
     </div>
-    <p class="mn-brand-panel__portal">{L(locale.value, "Safety Kit", "Ensemble de sécurité")}</p>
+    <p class="mn-brand-panel__portal">{L(locale.value, "Safety Gear", "Équipement de sécurité")}</p>
     {/* One line with dots on desktop; two per line on wide tablets. */}
     <p class="mn-brand-panel__kit">
-      <span>2 vests</span><span>3 gloves</span><span>1 helmet</span><span>2 glasses</span>
+      <span>{L(locale.value, "Vests", "Vestes")}</span><span>{L(locale.value, "Gloves", "Gants")}</span><span>{L(locale.value, "Helmets", "Casques")}</span><span>{L(locale.value, "Glasses", "Lunettes")}</span>
     </p>
     <div class="mn-brand-panel__contact">
       <div class="mn-brand-panel__contact-main">

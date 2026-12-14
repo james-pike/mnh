@@ -41,6 +41,8 @@ export function imgMatchesColor(src: string, norm: string, allNorms: string[]): 
   return !allNorms.some((o) => o.length > norm.length && o.includes(norm) && n.includes(o));
 }
 export function imageForColor(item: Product, color: string): string {
+  const thumb = thumbFor(item.sku, color);
+  if (thumb) return thumb;
   const imgs = (item.imgs && item.imgs.length ? item.imgs : [item.img]) as string[];
   const norm = cardImgNorm(color);
   if (norm) {
@@ -83,8 +85,11 @@ export function swatchOrder(colors: readonly string[]): string[] {
 // Login lineups (Electrical SKUs, isSkuInLineup) live in lib/lineup.ts and the
 // HVAC rule in lib/hvac.ts, shared with the layout's menu drawer.
 export { ELECTRICAL_SKUS, isSkuInLineup } from "../../lib/lineup";
-import { ELECTRICAL_SKUS, ELECTRICAL_SKU_SET, hidesPrices, isGiftOnly, portalCatKey, giftNamed } from "../../lib/lineup";
+import { KIT_MODE, ELECTRICAL_SKUS, ELECTRICAL_SKU_SET, hidesPrices, isGiftOnly, portalCatKey, giftNamed } from "../../lib/lineup";
+import { isHiVisColor, FRAME_COLORS, thumbFor } from "../../routes/apparel/products";
 import { KitBuilder, ElectricalBrandPanel } from "../kit-panel/kit-panel";
+// KIT_MODE (lib/lineup.ts): true = the old fixed-kit order form (KitBuilder);
+// false = ordinary product cards, any quantity.
 export { SAFETY_CATEGORIES, SAFETY_SKU_ORDER, isSafetyProduct } from "../../lib/hvac";
 import { isSafetyProduct, SAFETY_CATEGORIES, SAFETY_SKU_ORDER } from "../../lib/hvac";
 
@@ -206,7 +211,15 @@ const BRAND_LIST = [
 ];
 // Brand overrides for products whose brand isn't in the display name (identified
 // from the product spec). Everything else is matched by name against BRAND_LIST.
+// Brand logos shown in the corner tab of a card (the logo carries the name).
+const BRAND_LOGO: Record<string, { src: string; w: number; h: number }> = {
+  "MNK-1": { src: "/brand-logos/viking.png", w: 267, h: 96 },
+  "MNK-2": { src: "/brand-logos/watson-wordmark.png", w: 439, h: 63 }, // wordmark only (no "GLOVES" line)
+  "MNK-5": { src: "/brand-logos/pip.png", w: 356, h: 96 },
+  "MNK-3": { src: "/brand-logos/pyramex.png", w: 624, h: 59 },
+};
 const BRAND_BY_SKU: Record<string, string> = {
+  "MNK-1": "Viking", "MNK-2": "Watson", "MNK-5": "PIP", "MNK-3": "Pyramex",
   "MN-3": "Gildan", // 6oz US cotton, 18 singles, no optical brighteners, tear-away label
   "MN-5": "Cap America", // Cap America supplier; Flexfit 110 trucker style
 
@@ -550,6 +563,9 @@ const ProductCard = component$<{ item: Product; sku: string; index: number }>(({
   // Gift portal: shorter catalog-card titles for a few long names (the product
   // page keeps the full name).
   if (CARD_TITLE[item.sku]) displayName = CARD_TITLE[item.sku];
+  // Safety gear: full product title, minus only the trailing " - Colour" (the
+  // colour is shown under the title).
+  if (item.sku.startsWith("MNK-")) displayName = displayName.replace(/\s+-\s+(?:(?!\s-\s).)+$/, "");
   const cardBrand = brandOf(item); // every portal: brand tab above the title
   if (cardBrand) displayName = stripBrand(displayName, cardBrand);
   // Fuller desktop title (when there's one and it isn't the same text).
@@ -571,7 +587,9 @@ const ProductCard = component$<{ item: Product; sku: string; index: number }>(({
       onKeyDown$={(e) => { if (e.key === "Enter") goToPdp(); }}
     >
       <div class="product-card__image">
-        {cardBrand && <span class="product-card__brand">{cardBrand}</span>}
+        {cardBrand && (BRAND_LOGO[item.sku]
+          ? <span class={`product-card__brand kit-card__brand kit-card__brand--logo kit-card__brand--${cardBrand.toLowerCase()}`}><img src={BRAND_LOGO[item.sku].src} alt={cardBrand} width={BRAND_LOGO[item.sku].w} height={BRAND_LOGO[item.sku].h} /></span>
+          : <span class="product-card__brand">{cardBrand}</span>)}
         {cardLogoColor.value ? (() => {
           // Logo product: show the STATIC pre-baked card image (front with the
           // default chest logo already composited — scripts/bake-card-logos.ts),
@@ -729,9 +747,7 @@ const ProductCard = component$<{ item: Product; sku: string; index: number }>(({
               // Every portal on phones: only 3 dots (CSS hides the 4th + 5th), so
               // the "+" chip also shows when there are 4-5 colours there.
               const svc = true;
-              return visible.length > 0 ? (
-                <div class={`product-card__colors${svc ? " product-card__colors--svc" : ""}`}>
-                  {dots.map((c) => (
+              const dotEl = (c: string) => (
                     <span
                       key={c}
                       class={`product-card__color-dot${c.toLowerCase() === "#ffffff" ? " product-card__color-dot--white" : ""}${activeColor.value === c ? " active" : ""}`}
@@ -767,12 +783,33 @@ const ProductCard = component$<{ item: Product; sku: string; index: number }>(({
                         activeImg.value = src;
                       }}
                     />
-                  ))}
+              );
+              // Option swatches that aren't the product's colour (TruFlex lenses):
+              // the frame colour keeps the left corner, the options go to the right.
+              const frame = FRAME_COLORS[item.sku];
+              if (frame) {
+                const optName = (c: string) => (c.startsWith("#") ? colorName(c, locale.value) : c);
+                return (
+                  <>
+                    <div class="product-card__colors product-card__colors--svc product-card__colors--frame">
+                      <span class="product-card__color-dot" style={{ background: frame }} />
+                      <span class="product-card__color-name">{colorName(frame, locale.value)}</span>
+                    </div>
+                    <div class="product-card__colors product-card__colors--options">
+                      {all.map(dotEl)}
+                      <span class="product-card__option-name">{hoverColorName.value || optName(activeColor.value || all[0])}</span>
+                    </div>
+                  </>
+                );
+              }
+              return visible.length > 0 ? (
+                <div class={`product-card__colors${svc ? " product-card__colors--svc" : ""}`}>
+                  {dots.map(dotEl)}
                   {(extra > 0 || (svc && all.length > 3)) && (
                     <span class={`product-card__color-more${extra > 0 ? "" : all.length > 4 ? " product-card__color-more--phone product-card__color-more--tab" : " product-card__color-more--phone"}`} aria-label="More colours">+</span>
                   )}
                   {(hoverColorName.value || singleColorName || pickedColorName.value) && (
-                    <span ref={colorNameRef} class={`product-card__color-name${singleColorName ? "" : " product-card__color-name--overlay"}`}>{hoverColorName.value || singleColorName || pickedColorName.value}</span>
+                    <span ref={colorNameRef} class={`product-card__color-name${singleColorName ? "" : " product-card__color-name--overlay"}${singleColorName && isHiVisColor(all[0]) ? " kit-hivis kit-hivis--card" : ""}`}>{hoverColorName.value || singleColorName || pickedColorName.value}</span>
                   )}
                 </div>
               ) : <span />;
@@ -784,11 +821,11 @@ const ProductCard = component$<{ item: Product; sku: string; index: number }>(({
             {/* Fits shown beside each other on one line — regular plus any extra
                 variant (Tall/Short) the SKU carries. The " / " separator between
                 lines comes from CSS (.product-card__sizes-line + …::before). */}
-            <span class="product-card__sizes">
+            {!FRAME_COLORS[item.sku] && <span class="product-card__sizes">
               {(item.sizes === "One Size" ? [t("modal.onesize", locale.value)] : sizeGroups(item.sizes)).map((g) => (
                 <span key={g} class="product-card__sizes-line">{g}</span>
               ))}
-            </span>
+            </span>}
             {/* Colour names as text. Hidden in every mode but desktop Catalog,
                 where the wide horizontal card leaves the bottom-right corner
                 empty and swatches would be lost against the small thumbnail. */}
@@ -848,6 +885,9 @@ export const ProductCatalog = component$<{ class?: string }>(({ "class": cls }) 
       raf = requestAnimationFrame(() => {
         const grid = document.querySelector<HTMLElement>(".home-catalog .apparel-grid");
         if (!grid) return;
+        // This site has a single row of products: no reserved second row, so the
+        // page ends (and the footer sits) where the product page does.
+        if (grid.closest(".home-catalog--electrical")) { grid.style.removeProperty("min-height"); return; }
         const card = grid.querySelector<HTMLElement>(":scope > .product-card");
         if (!card) return;
         const gap = parseFloat(getComputedStyle(grid).rowGap) || 0;
@@ -1589,7 +1629,7 @@ export const ProductCatalog = component$<{ class?: string }>(({ "class": cls }) 
             <Slot />
           </div>
         ) : (
-          loginType.value === "electrical" ? (
+          KIT_MODE && loginType.value === "electrical" ? (
             /* Electrical: the gallery is the kit order form (sizes on each card,
                inline details, one sticky Add Kit button). */
             <KitBuilder />

@@ -16,7 +16,7 @@ import { Modal, Collapsible } from "@qwik-ui/headless";
 import { LocaleContext, t } from "../../i18n";
 import { colorName } from "../apparel/products";
 import { LoginTypeContext, useSubmitOrder, checkGiftCardBalance, useAuthCheck } from "../layout";
-import { hidesPrices, poOptional, kitMissing, fixedQtyFor, ELECTRICAL_SHIP_TO, ELECTRICAL_SUMMARY_ORDER } from "../../lib/lineup";
+import { KIT_MODE, hidesPrices, poOptional, kitMissing, fixedQtyFor, ELECTRICAL_SHIP_TO, ELECTRICAL_SUMMARY_ORDER } from "../../lib/lineup";
 import { ElectricalBrandPanel } from "../../components/kit-panel/kit-panel";
 
 // Provincial tax rates — mirrors the layout's table so the checkout total can
@@ -558,9 +558,9 @@ export default component$(() => {
                 </Collapsible.Trigger>
                 <Collapsible.Content>
                   <div class="cart-drawer__summary-list">
-                    {(loginType.value === "electrical"
+                    {(KIT_MODE && loginType.value === "electrical"
                       ? [...cart.items].sort((a: any, b: any) => ELECTRICAL_SUMMARY_ORDER.indexOf(a.sku) - ELECTRICAL_SUMMARY_ORDER.indexOf(b.sku))
-                      : cart.items).map((item, i) => loginType.value !== "electrical" ? (
+                      : cart.items).map((item, i) => !(KIT_MODE && loginType.value === "electrical") ? (
                       <div key={`${item.name}-${item.size}-${item.color}`} class="cart-drawer__summary-item gift-line">
                         <Link href={item.sku ? `/${item.sku}/` : "/"} class="gift-line__img"><img src={item.img} alt="" width="56" height="56" /></Link>
                         <div class="gift-line__main">
