@@ -224,7 +224,7 @@
 /* Tablet + phone: the same light grey behind the kit as wide tablets
    (narrower widths had none, so the white page showed through). */
 @media (max-width: 1024px) {
-  html body .home-catalog--electrical .home-catalog__inner { background-color: #f0f0ee !important; }
+  html body .home-catalog--electrical .home-catalog__inner { background-color: #f5f5f4 !important; }
 }
 /* Tablets: the kit bar sits right under the cards (the grey area still runs
    down to the footer). Phones keep it at the screen's bottom. */
@@ -979,14 +979,14 @@ html body .kit-bar .kit-bar__checkout { min-width: 0 !important; width: auto !im
   html body .site-header.site-header--electrical .site-header__lang-btn:hover { background: rgba(0, 0, 0, 0.05); }
   html body .home-catalog--electrical .mn-brand-panel .mn-brand-panel__locale { display: none !important; }
 }
-/* Header = the layout's plain grey (#f0f0ee, no dots) as a solid colour
+/* Header = the layout's plain grey (#f5f5f4, no dots) as a solid colour
    (transparent picked up a beige tone from behind the header). */
 @media (min-width: 1025px) {
   html body:has(.mn-brand-panel) .site-header.site-header--electrical {
     background: linear-gradient(to right,
-      #f0f0ee 0 var(--mn-panel-l, 0px),
+      #f5f5f4 0 var(--mn-panel-l, 0px),
       var(--mn-hdr-corner) var(--mn-panel-l, 0px) var(--mn-panel-r, 22%),
-      #f0f0ee var(--mn-panel-r, 22%)) !important;
+      #f5f5f4 var(--mn-panel-r, 22%)) !important;
   }
 }
 /* Corner above the panel: the panel's own 1px side borders carried up through
@@ -1002,9 +1002,9 @@ html body .kit-bar .kit-bar__checkout { min-width: 0 !important; width: auto !im
         rgba(0, 0, 0, 0.08) calc(var(--mn-panel-r, 22%) - 1px) var(--mn-panel-r, 22%),
         transparent var(--mn-panel-r, 22%)),
       linear-gradient(to right,
-        #f0f0ee 0 var(--mn-panel-l, 0px),
+        #f5f5f4 0 var(--mn-panel-l, 0px),
         var(--mn-hdr-corner) var(--mn-panel-l, 0px) var(--mn-panel-r, 22%),
-        #f0f0ee var(--mn-panel-r, 22%)) !important;
+        #f5f5f4 var(--mn-panel-r, 22%)) !important;
   }
 }
 
@@ -1022,7 +1022,7 @@ html body .kit-bar .kit-bar__checkout { min-width: 0 !important; width: auto !im
         rgba(0, 0, 0, 0.08) calc(var(--mn-panel-r, 22%) - 1px) var(--mn-panel-r, 22%),
         transparent var(--mn-panel-r, 22%)),
       linear-gradient(to right,
-        #f0f0ee 0 var(--mn-panel-l, 0px),
+        #f5f5f4 0 var(--mn-panel-l, 0px),
         var(--mn-hdr-corner) var(--mn-panel-l, 0px) var(--mn-panel-r, 22%),
         #ffffff var(--mn-panel-r, 22%)) !important; /* white, like the panel and cards — no gutter strip */
   }
@@ -1094,7 +1094,7 @@ html body .kit-bar .kit-bar__checkout { min-width: 0 !important; width: auto !im
     /* Covers the products area down to the panel's bottom, in the layout grey;
        the cart itself sits in it as a white card. */
     height: calc(50dvh + 240px - 1px) !important;
-    background: #f0f0ee !important;
+    background: #f5f5f4 !important;
     box-shadow: none !important;
     border-radius: 0 !important;
     justify-content: flex-start;
@@ -1132,7 +1132,7 @@ html body .kit-bar .kit-bar__add svg { flex: 0 0 auto; color: #ffffff; }
     bottom: auto !important;
     width: var(--mn-hdr-w, 100vw) !important;
     height: calc(50dvh + 240px - 1px) !important;
-    background: #f0f0ee !important;
+    background: #f5f5f4 !important;
     backdrop-filter: none !important;
     padding: 0 !important;
   }
@@ -1396,7 +1396,7 @@ html body .site-header.site-header--electrical .logout-btn:focus-visible svg { c
         rgba(0, 0, 0, 0.08) calc(var(--mn-panel-r, 22%) - 1px) var(--mn-panel-r, 22%),
         transparent var(--mn-panel-r, 22%)),
       linear-gradient(to right,
-        #f0f0ee 0 var(--mn-panel-l, 0px),
+        #f5f5f4 0 var(--mn-panel-l, 0px),
         #ffffff var(--mn-panel-l, 0px) var(--mn-panel-r, 22%),
         #fdfdfd var(--mn-panel-r, 22%),
         #f1f2f4 100%) !important;
@@ -1817,11 +1817,11 @@ html body .checkout-page--electrical .cart-drawer__order-btn svg { order: 2; }
    near-white desktop shade. */
 html body .checkout-page--electrical .checkout-modal__field input,
 html body .checkout-page--electrical .checkout-modal__field select,
-html body .checkout-page--electrical .checkout-modal__shipto { background-color: rgb(240, 240, 238) !important; }
+html body .checkout-page--electrical .checkout-modal__shipto { background-color: #f5f5f4 !important; }
 @media (min-width: 1025px) {
   html body:has(.mn-brand-panel) .checkout-page.checkout-page--electrical .checkout-modal__field input,
   html body:has(.mn-brand-panel) .checkout-page.checkout-page--electrical .checkout-modal__field select,
-  html body:has(.mn-brand-panel) .checkout-page.checkout-page--electrical .checkout-modal__shipto { background-color: rgb(240, 240, 238) !important; }
+  html body:has(.mn-brand-panel) .checkout-page.checkout-page--electrical .checkout-modal__shipto { background-color: #f5f5f4 !important; }
 }
 
 /* Electrical phones: an even thinner bottom stripe (3px -> 2px) with 4 blue
@@ -2147,7 +2147,7 @@ html body .site-header .site-header__back-kit { pointer-events: auto !important;
   html body .kit-pdp-brand {
     display: inline-flex; align-items: center;
     position: absolute; left: 0; bottom: -5px; z-index: 3;
-    background: #e9e9e8; border-radius: 0 3px 0 0;
+    background: #f8f8f7; border-radius: 0 3px 0 0;
     padding: 7px 12px 11px; pointer-events: none;
   }
   html body .kit-pdp-brand img { display: block; height: 17px; width: auto; }
@@ -2159,7 +2159,7 @@ html body .site-header .site-header__back-kit { pointer-events: auto !important;
 /* the 5px between photo and thumbnails is the strip's grey, so the tab runs
    straight into it (no thin white line under the photo) */
 @media (min-width: 1025px) {
-  html body .home-catalog--electrical .product-image-row { background: #e9e9e8 !important; }
+  html body .home-catalog--electrical .product-image-row { background: #f8f8f7 !important; }
   html body .kit-pdp-brand { bottom: 0 !important; padding-bottom: 6px !important; }
 }
 /* "Back to Safety Kit" lines up with the left edge of the content below it. */
@@ -2325,7 +2325,7 @@ html body .pdp-kit:not(:has(.product-modal__field:not(.product-modal__qty-group)
   }
   html body .mnk-foot__locale:focus-visible { outline: 2px solid #2e698e; outline-offset: 2px; }
   /* the page's grey runs all the way down to the footer (no white band) */
-  html body:has(.mnk-foot) > main { background: rgb(240, 240, 238); }
+  html body:has(.mnk-foot) > main { background: #f5f5f4; }
 }
 @media (max-width: 600px) {
   html body .mnk-foot { flex-direction: column; justify-content: center; gap: 14px; padding: 24px 16px; font-size: 16px; }
@@ -2440,7 +2440,7 @@ html body .pdp-kit .pdp-kit__features { margin-bottom: 18px !important; padding-
 /* Desktop: the site stays full width but sits inside a slim side gutter (32px,
    the same side padding the Earthen site's sections use at desktop width). */
 @media (min-width: 1025px) {
-  html:has(.home-catalog--electrical) { background: rgb(240, 240, 238); }
+  html:has(.home-catalog--electrical) { background: #f5f5f4; }
   html body:has(.home-catalog--electrical) { padding-left: 32px !important; padding-right: 32px !important; box-sizing: border-box; }
   /* The header's 1px outline rings used to fall off the screen edges; inside the
      gutter it showed as a faint vertical line each side. Clip the sides only. */
@@ -2613,12 +2613,12 @@ html body .product-card .product-card__colors--options .product-card__color-name
 /* Lighter product page. Common practice (Material surface #fafafa, Apple
    #f5f5f7, Polaris #f6f6f7) keeps content surfaces within a few points of
    white and lighter than the canvas behind them; the details panel was
-   #e9e9e8 on #f0f0ee — darker than its own page. */
+   #f8f8f7 on #f5f5f4 — darker than its own page. */
 html body .home-catalog--electrical .product-image-row { background: #f8f8f7 !important; }
 html body:not(#cm) .home-catalog--electrical .product-detail .product-modal__details { background-color: #f8f8f7 !important; }
 html body .home-catalog--electrical .kit-pdp-brand { background: #f8f8f7 !important; }
 html body .home-catalog--electrical:has(.product-detail) .home-catalog__inner,
-html body .home-catalog--electrical:has(.product-detail) .apparel-catalog { background-color: #f3f3f2 !important; }
+html body .home-catalog--electrical:has(.product-detail) .apparel-catalog { background-color: #f5f5f4 !important; }
 
 /* No shadow on the right edge of the branding sidebar (it read as a dark seam
    against the first product); the soft one underneath stays. */
