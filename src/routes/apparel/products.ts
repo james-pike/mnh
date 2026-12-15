@@ -81,12 +81,12 @@ export const allProducts = [
       "#a1a8b0"
     ],
     "price": 0,
-    "img": "/kit/pip-rocky-280-hp142r-09-grey-mn.webp",
+    "img": "/kit/pip-rocky-280-hp142r-09-grey-mn-colour.webp",
     "imgs": [
-      "/kit/pip-rocky-280-hp142r-09-grey-mn.webp"
+      "/kit/pip-rocky-280-hp142r-09-grey-mn-colour.webp"
     ],
     "material": "Ultra lightweight polycarbonate / ABS shell, hi-density foam impact liner, 4-point nylon suspension",
-    "details": "CSA Type 2 Class E | Z94.1-15, ANSI Type II Class E | Z89.1-2014, Electrical insulation to 20 kV, 4-point quick release suspension, 2 height positions, Double-layer nylon chin strap, Brow / crown / rear padding, SURE-LOCK non-slip wheel ratchet, Slots for eye / face / hearing protection, Black Modern Niagara logo, Foam liner for front / side / rear impacts, #280-HP142R-09",
+    "details": "CSA Type 2 Class E | Z94.1-15, ANSI Type II Class E | Z89.1-2014, Electrical insulation to 20 kV, 4-point quick release suspension, 2 height positions, Double-layer nylon chin strap, Brow / crown / rear padding, SURE-LOCK non-slip wheel ratchet, Slots for eye / face / hearing protection, Full-colour Modern Niagara logo, Foam liner for front / side / rear impacts, #280-HP142R-09",
     "portals": [
       "electrical"
     ]
