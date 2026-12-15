@@ -10,7 +10,7 @@
  */
 import { component$, useStore, useSignal, useContext, useVisibleTask$, $ } from "@builder.io/qwik";
 import { Link, useNavigate } from "@builder.io/qwik-city";
-import { allProducts, colorName, isHiVisColor } from "../../routes/apparel/products";
+import { allProducts, colorName, isHiVisColor, productPath } from "../../routes/apparel/products";
 import { expandSizes } from "../../routes/apparel/utils";
 import { LoginTypeContext } from "../../routes/layout";
 import { LocaleContext } from "../../i18n";
@@ -329,7 +329,7 @@ export const KitBuilder = component$(() => {
           const col = p.colors?.[0];
           return (
             <article class={`kit-card ${done ? "kit-card--done" : ""}`} key={p.sku} data-sku={p.sku}>
-              <Link href={`/${p.sku}/`} class="kit-card__media" aria-label={`${baseName(p.name)}: ${L(loc, "product page", "page du produit")}`}>
+              <Link href={productPath(p.sku)} class="kit-card__media" aria-label={`${baseName(p.name)}: ${L(loc, "product page", "page du produit")}`}>
                 <img src={p.img} alt="" width="600" height="600" loading="eager" decoding="async" />
                 <span class="kit-card__qty">×{ELECTRICAL_FIXED_QTY[p.sku]}</span>
                 {done && <span class="kit-card__check" aria-label={L(loc, "Size chosen", "Taille choisie")}>✓</span>}
@@ -340,7 +340,7 @@ export const KitBuilder = component$(() => {
                 </span>}
               </Link>
               <div class="kit-card__body">
-                <h3 class="kit-card__name"><Link href={`/${p.sku}/`} class="kit-card__name-btn">{kitTitle(p.sku, p.name)}</Link></h3>
+                <h3 class="kit-card__name"><Link href={productPath(p.sku)} class="kit-card__name-btn">{kitTitle(p.sku, p.name)}</Link></h3>
                 {col && (isHiVisColor(col)
                   ? <div class="kit-card__colour kit-card__colour--hivis"><span class="kit-hivis" style={{ background: col }}>{colorName(col, loc)}</span></div>
                   : <div class="kit-card__colour"><span class="kit-card__swatch" style={{ background: col }} /><span class="kit-card__colour-name">{colorName(col, "en")}</span></div>)}

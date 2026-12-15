@@ -2,7 +2,7 @@ import { component$, useSignal, useComputed$, useTask$, useVisibleTask$, $, useC
 import { Carousel } from "@qwik-ui/headless";
 import { Link, useLocation, useNavigate } from "@builder.io/qwik-city";
 import { LocaleContext, t } from "../../i18n";
-import { allProducts, colorName, categoryLabel, isHiVisColor, detailsFor, FRAME_COLORS, thumbFor } from "../../routes/apparel/products";
+import { allProducts, colorName, categoryLabel, isHiVisColor, detailsFor, FRAME_COLORS, thumbFor, productPath } from "../../routes/apparel/products";
 import { expandSizes, sizeGroups, sortColorsWhiteLast } from "../../routes/apparel/utils";
 import { LoginTypeContext } from "../../routes/layout";
 import { hidesPrices, fixedQtyFor, isGiftOnly, giftNamed } from "../../lib/lineup";
@@ -181,6 +181,8 @@ async function composeLogoThumb(
 interface ProductDetailPanelProps {
   /** SKU to render (from the route param, or the in-frame catalog overlay). */
   sku: string;
+  /** Option to open on (from an option's own URL, e.g. a TruFlex lens code). */
+  color?: string | null;
   /** In-frame overlay mode: when set, renders a close button instead of the
       breadcrumb, and related items switch the panel in place instead of navigating. */
   onClose$?: QRL<() => void>;
@@ -237,7 +239,7 @@ const RelatedCard = component$<{
   });
   const open = $(() => {
     if (inFrame) { onSelectSku$?.(item.sku); return; }
-    nav(`/${item.sku}/${activeColor.value ? `?c=${encodeURIComponent(activeColor.value)}` : ""}`);
+    nav(`${productPath(item.sku, activeColor.value)}${activeColor.value ? `?c=${encodeURIComponent(activeColor.value)}` : ""}`);
   });
 
   const all = item.colors || [];
@@ -316,7 +318,7 @@ const RelatedCard = component$<{
         {isKit ? (
           <div class="product-card__color-size-row">
             <span class="product-card__sizes product-card__kit-items">
-              {item.details.split(",").map((it, i) => (
+              {item.details.replace(/ \| /g, " · ").split(",").map((it, i) => (
                 <span key={i}>{it.trim()}</span>
               ))}
             </span>
@@ -710,6 +712,7 @@ export const ProductDetailPanel = component$<ProductDetailPanelProps>((props) =>
 
   useTask$(({ track }) => {
     track(() => props.sku);
+    track(() => props.color);
     imgIndex.value = 0;
     imgFullscreen.value = false;
     selectedQty.value = 1;
@@ -721,6 +724,7 @@ export const ProductDetailPanel = component$<ProductDetailPanelProps>((props) =>
     const p0 = product.value;
     if (!p0) return;
     selectedColor.value = sortColorsWhiteLast(p0.colors)[0];
+    if (props.color && p0.colors.includes(props.color)) selectedColor.value = props.color;
     // Honour a colour handed off from the gallery card (?c=<hex>), when it's a
     // real colour of this product — otherwise keep the default first colour.
     const wantColor = loc.url.searchParams.get("c");
@@ -887,8 +891,9 @@ export const ProductDetailPanel = component$<ProductDetailPanelProps>((props) =>
   const kit = p.sku.startsWith("MNK-");
   const kitDetails = detailsFor(p, selectedColor.value).split(",").map((s) => s.trim()).filter(Boolean);
   const kitCode = kitDetails.find((s) => s.startsWith("#"))?.slice(1) ?? "";
-  const isCert = (s: string) => /^(CSA|ANSI|EN \d)/.test(s);
-  const kitCerts = kitDetails.filter(isCert).map((s) => s.replace(/\s+certified$/i, ""));
+  // A certification bullet is written "Plain rating | standard number".
+  const isCert = (s: string) => s.includes(" | ");
+  const kitCerts = kitDetails.filter(isCert).map((s) => s.split(" | "));
   const kitFeatures = kitDetails.filter((s) => !s.startsWith("#") && !isCert(s));
   const kitBrand = KIT_PDP_BRAND[p.sku]?.name ?? "";
   const kitTitle = p.name.replace(/\s+-\s+(?:(?!\s-\s).)+$/, "").replace(new RegExp(`^${kitBrand}\\s+`, "i"), "");
@@ -1124,12 +1129,16 @@ export const ProductDetailPanel = component$<ProductDetailPanelProps>((props) =>
             {kit && kitCerts.length > 0 && (
               <ul class="pdp-kit__certs">
                 {kitCerts.map((c) => (
-                  <li key={c}>
+                  <li key={c[0]}>
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.700-7-5.500-7-10V6l7-3z"/><path d="M9 12l2.200 2.200L15 10.500"/></svg>
-                    {c}
+                    <span>{c[0]}</span>
+                    <small>{c[1]}</small>
                   </li>
                 ))}
               </ul>
+            )}
+            {kit && p.material && (
+              <div class="pdp-kit__material"><strong>{t("modal.material", locale.value)}</strong><span>{p.material}</span></div>
             )}
             {!hidePrice && (() => {
               // Tall fit costs more on some SKUs. The fit is either a Regular/Tall
@@ -1144,17 +1153,21 @@ export const ProductDetailPanel = component$<ProductDetailPanelProps>((props) =>
               return <div class="product-modal__price">${price.toFixed(2)}</div>;
             })()}
             {kit && kitFeatures.length > 0 && (
-              <ul class="pdp-kit__features">
-                {kitFeatures.map((f) => (
-                  <li key={f}>
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>
-                    <span>{f}</span>
-                  </li>
+              // Two independent columns (odd items left, even items right, so the
+              // reading order across is unchanged): a bullet that wraps onto two
+              // lines no longer leaves a gap beside it in the other column.
+              <div class="pdp-kit__features">
+                {[0, 1].map((col) => (
+                  <ul class="pdp-kit__fcol" key={col}>
+                    {kitFeatures.filter((_, i) => i % 2 === col).map((f) => (
+                      <li key={f}>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>
+                        <span>{f}</span>
+                      </li>
+                    ))}
+                  </ul>
                 ))}
-              </ul>
-            )}
-            {kit && p.material && (
-              <div class="pdp-kit__material"><strong>{t("modal.material", locale.value)}</strong><span>{p.material}</span></div>
+              </div>
             )}
             {!kit && p.material && (
               <div class="product-modal__material">
@@ -1163,7 +1176,7 @@ export const ProductDetailPanel = component$<ProductDetailPanelProps>((props) =>
             )}
             {!kit && p.details && (
               <ul class={`product-modal__details-list ${detailsFor(p, selectedColor.value).split(",").length <= 2 ? "product-modal__details-list--single" : ""}`}>
-                {detailsFor(p, selectedColor.value).split(",").map((detail, i) => (
+                {detailsFor(p, selectedColor.value).replace(/ \| /g, " · ").split(",").map((detail, i) => (
                   <li key={i}>{detail.trim()}</li>
                 ))}
               </ul>
@@ -1313,7 +1326,11 @@ export const ProductDetailPanel = component$<ProductDetailPanelProps>((props) =>
                         type="button"
                         class={`pdp-kit__opt ${selectedColor.value === color ? "active" : ""}`}
                         aria-pressed={selectedColor.value === color}
-                        onClick$={() => { selectedColor.value = color; }}
+                        onClick$={() => {
+                          selectedColor.value = color;
+                          // each option has its own URL: keep the address bar on it
+                          if (!inFrame) history.replaceState(history.state, "", productPath(p.sku, color));
+                        }}
                       >
                         <img src={thumbFor(p.sku, color) ?? ((p.imgs && p.imgs.length ? p.imgs : [p.img]) as string[])[colorImgIndex.value[color] ?? 0]} alt="" width="72" height="72" loading="lazy" decoding="async" />
                         <span>{colorName(color, locale.value)}</span>

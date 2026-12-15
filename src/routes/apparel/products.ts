@@ -14,12 +14,12 @@ export const allProducts = [
       "#ff6600"
     ],
     "price": 0,
-    "img": "/kit/viking-6125o-orange.webp",
+    "img": "/kit/viking-6125o-orange-mn.webp",
     "imgs": [
-      "/kit/viking-6125o-orange.webp"
+      "/kit/viking-6125o-orange-mn.webp"
     ],
     "material": "Soft breathable polyester mesh; 2in Vi-brance reflective material in 4in contrasting tape",
-    "details": "CSA Z96-22 Class 2 Level 2, Class 3 with matching arm and leg bands, ANSI/ISEA 107-2020 Type R Class 2 (not FR), 5-point hook-and-loop tear away design, 4 front pockets, Dual reflective chest straps, Safety D-string slot access, #6125O",
+    "details": "CSA Class 2 Level 2 | Z96-22, ANSI Type R Class 2 | ANSI/ISEA 107-2020, Class 3 with matching arm and leg bands, Not flame resistant, 5-point hook-and-loop tear away design, 4 front pockets, Dual reflective chest straps, Safety D-string slot access, #6125O",
     "portals": [
       "electrical"
     ]
@@ -40,14 +40,14 @@ export const allProducts = [
       "/kit/watson-369-stealth-phantom-tag.webp"
     ],
     "material": "13-gauge HPPE/glass/steel seamless knit shell, lightweight polyurethane-coated palm",
-    "details": "ANSI/ISEA 105 Cut A4, Abrasion 6, Puncture 4, EN 388 4X43D, Touchscreen compatible fingertips, Ergonomically formed, Snug-fitting knit wrist, #369",
+    "details": "Cut level A4 | ANSI/ISEA 105, Touchscreen compatible fingertips, Ergonomically formed, Snug-fitting knit wrist, ANSI abrasion 6 / puncture 4, #369",
     "portals": [
       "electrical"
     ]
   },
   {
     "sku": "MNK-3",
-    "name": "Pyramex TruFlex Safety Glasses - Black-Grey",
+    "name": "Pyramex TruFlex H2X Anti-Fog Safety Glasses - Black-Grey",
     "category": "Safety",
     "sizes": "One Size",
     "badge": "",
@@ -61,13 +61,12 @@ export const allProducts = [
       "/kit/pyramex-truflex-clear-lens-features-1.webp",
       "/kit/pyramex-truflex-clear-lens-features-2.webp",
       "/kit/pyramex-truflex-clear-lens-features-3.webp",
-      "/kit/pyramex-truflex-clear-lens-sizing.webp",
       "/kit/pyramex-truflex-grey-lens-features-1.webp",
       "/kit/pyramex-truflex-grey-lens-features-2.webp",
-      "/kit/pyramex-truflex-grey-lens-sizing.webp"
+      "/kit/pyramex-truflex-grey-lens-features-3.webp"
     ],
     "material": "Polycarbonate lens and frame; TPR nose pads; non-slip TPE temple grips",
-    "details": "H2X anti-fog / anti-scratch / anti-static lens, CSA Z94.3-20 certified, ANSI/ISEA Z87.1-2020+ high impact, UV protection (U6), Scratch-resistant wraparound lens, Adjustable nose piece and temples, Vented half frame for airflow, Lightweight: 23.8 g, #SBG11310DT, #SBG11320DT",
+    "details": "H2X anti-fog / anti-scratch / anti-static lens, CSA certified | Z94.3-20, High impact Z87+ | ANSI Z87.1-2020, UV protection (U6), Scratch-resistant wraparound lens, Adjustable nose piece and temples, Vented half frame for airflow, Lightweight: 23.8 g, #SBG11310DT, #SBG11320DT",
     "portals": [
       "electrical"
     ]
@@ -87,7 +86,7 @@ export const allProducts = [
       "/kit/pip-rocky-280-hp142r-09-grey-mn.webp"
     ],
     "material": "Ultra lightweight polycarbonate / ABS shell, hi-density foam impact liner, 4-point nylon suspension",
-    "details": "Black Modern Niagara logo, CSA Z94.1-15 / ANSI Z89.1-2014 Type II, Class E electrical insulation (20 kV), 4-point quick release suspension, 2 height positions, Double-layer nylon chin strap, Brow / crown / rear padding, SURE-LOCK non-slip wheel ratchet, Slots for eye / face / hearing protection, Foam liner for front / side / rear impacts, #280-HP142R-09",
+    "details": "CSA Type 2 Class E | Z94.1-15, ANSI Type II Class E | Z89.1-2014, Electrical insulation to 20 kV, 4-point quick release suspension, 2 height positions, Double-layer nylon chin strap, Brow / crown / rear padding, SURE-LOCK non-slip wheel ratchet, Slots for eye / face / hearing protection, Black Modern Niagara logo, Foam liner for front / side / rear impacts, #280-HP142R-09",
     "portals": [
       "electrical"
     ]
@@ -113,7 +112,7 @@ const colorNames: Record<string, Record<string, string>> = {
   "#2c3e50": { en: "Navy", fr: "Marine" },
   "#6e6e6e": { en: "Grey", fr: "Gris" },
   "#a1a8b0": { en: "Grey", fr: "Gris" }, // towel grey (matches the SM blank swatch)
-  "#ff6600": { en: "Hi-Vis Orange", fr: "Orange haute visibilité" },
+  "#ff6600": { en: "Hi-Vis Orange", fr: "Haute visibilité" },
   "#94a3b8": { en: "Silver", fr: "Argent" },
   "#4a4a4a": { en: "Charcoal", fr: "Charbon" },
   "#6b8bb0": { en: "Solace Blue", fr: "Bleu Solace" },
@@ -331,8 +330,8 @@ export const isHiVisColor = (hex: string | null | undefined) => !!hex && HI_VIS_
 // "#code" replace the product's shared `details` on its product page and in the cart.
 export const COLOR_DETAILS: Record<string, Record<string, string>> = {
   "MNK-3": {
-    "#e3ebf0": "Clear lens: H2X anti-fog / anti-scratch / anti-static, CSA Z94.3-20 certified, ANSI/ISEA Z87.1-2020+ high impact, UV protection (U6), Scratch-resistant wraparound lens, Adjustable nose piece and temples, Vented half frame for airflow, Lightweight: 23.8 g, #SBG11310DT",
-    "#7d8388": "Grey lens (29% max visible light): H2X anti-fog / anti-scratch / anti-static, CSA Z94.3-20 certified, ANSI/ISEA Z87.1-2020+ high impact, UV protection (U6), Scratch-resistant wraparound lens, Adjustable nose piece and temples, Vented half frame for airflow, Lightweight: 23.8 g, #SBG11320DT",
+    "#e3ebf0": "Clear lens: H2X anti-fog / anti-scratch / anti-static, CSA certified | Z94.3-20, High impact Z87+ | ANSI Z87.1-2020, UV protection (U6), Scratch-resistant wraparound lens, Adjustable nose piece and temples, Vented half frame for airflow, Lightweight: 23.8 g, #SBG11310DT",
+    "#7d8388": "Grey lens (29% max visible light): H2X anti-fog / anti-scratch / anti-static, CSA certified | Z94.3-20, High impact Z87+ | ANSI Z87.1-2020, UV protection (U6), Scratch-resistant wraparound lens, Adjustable nose piece and temples, Vented half frame for airflow, Lightweight: 23.8 g, #SBG11320DT",
   },
 };
 export const detailsFor = (p: { sku: string; details?: string }, color?: string | null): string =>
@@ -354,3 +353,30 @@ export const COLOR_THUMBS: Record<string, Record<string, string>> = {
 };
 export const thumbFor = (sku: string, color?: string | null): string | undefined =>
   color ? COLOR_THUMBS[sku]?.[color.toLowerCase()] : undefined;
+
+// Product page URLs use the manufacturer's item code (/6125O/, /369/,
+// /280-HP142R-09/, /SBG11310DT/) instead of the internal MNK- SKU. An option
+// with its own code (a TruFlex lens) has its own URL, which opens on that option.
+const CODE_RE = /#([A-Za-z0-9][A-Za-z0-9-]*)/;
+export const productSlug = (sku: string, color?: string | null): string => {
+  const p = allProducts.find((x) => x.sku === sku);
+  return (p && detailsFor(p, color).match(CODE_RE)?.[1]) || sku;
+};
+export const productPath = (sku: string, color?: string | null): string =>
+  `/${encodeURIComponent(productSlug(sku, color))}/`;
+/** Resolve a URL slug to its product (and option colour, when the code is an
+ *  option's). `legacy` = the slug was the internal SKU (old /MNK-3/ links). */
+export const findBySlug = (slug: string): { product: Product; color: string | null; legacy: boolean } | null => {
+  let s = slug;
+  try { s = decodeURIComponent(slug); } catch { /* keep as typed */ }
+  s = s.toLowerCase();
+  for (const p of allProducts) {
+    if (p.sku.toLowerCase() === s) return { product: p, color: null, legacy: true };
+    for (const [color, details] of Object.entries(COLOR_DETAILS[p.sku] ?? {})) {
+      if (details.match(CODE_RE)?.[1].toLowerCase() === s) return { product: p, color, legacy: false };
+    }
+    const codes = (p.details.match(new RegExp(CODE_RE.source, "g")) ?? []).map((c) => c.slice(1).toLowerCase());
+    if (codes.includes(s)) return { product: p, color: null, legacy: false };
+  }
+  return null;
+};

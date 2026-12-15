@@ -1,7 +1,7 @@
 import { component$ } from "@builder.io/qwik";
-import { useLocation, routeLoader$ } from "@builder.io/qwik-city";
+import { routeLoader$ } from "@builder.io/qwik-city";
 import type { DocumentHead } from "@builder.io/qwik-city";
-import { allProducts } from "../../apparel/products";
+import { findBySlug, productPath } from "../../apparel/products";
 import { ProductDetailPanel } from "../../../components/product-detail/product-detail";
 import { isSkuInLineup } from "../../../components/product-catalog/product-catalog";
 import { getLoginType, useAuthCheck } from "../../layout";
@@ -13,19 +13,21 @@ import { giftNamed } from "../../../lib/lineup";
 // can't open an FR / Electrical-only SKU like MN-38, and Electrical can't open a
 // Service SKU). Enforced server-side so it can't be bypassed by editing the URL.
 export const useProductGuard = routeLoader$((ev) => {
-  const product = allProducts.find((p) => p.sku === ev.params.sku);
-  if (!product) throw ev.redirect(302, "/");
+  const hit = findBySlug(ev.params.sku);
+  if (!hit) throw ev.redirect(302, "/");
+  const product = hit.product;
+  // Old /MNK-x/ links: send them to the product's item-code URL.
+  if (hit.legacy && productPath(product.sku) !== `/${ev.params.sku}/`) throw ev.redirect(302, productPath(product.sku) + ev.url.search);
   const lt = getLoginType(ev.cookie);
   const allowed = isSkuInLineup(lt, product as { sku: string; category: string; portals?: string[] });
   if (!allowed) ev.status(404);
-  return { allowed };
+  return { allowed, sku: product.sku, color: hit.color };
 });
 
 // The /<sku>/ route: a thin wrapper around <ProductDetailPanel>. It renders into
 // the shared shell's main column (the group layout keeps ProductCatalog — and so
 // the sidebar/header — mounted), so navigating catalog ↔ product never shifts.
 export default component$(() => {
-  const loc = useLocation();
   const guard = useProductGuard();
   if (!guard.value.allowed) {
     return (
@@ -36,13 +38,13 @@ export default component$(() => {
       </div>
     );
   }
-  return <ProductDetailPanel sku={loc.params.sku} />;
+  return <ProductDetailPanel sku={guard.value.sku} color={guard.value.color} />;
 });
 
 export const head: DocumentHead = ({ params, resolveValue }) => {
   const guard = resolveValue(useProductGuard);
   const lt = resolveValue(useAuthCheck).loginType;
-  const found = allProducts.find((p) => p.sku === params.sku);
+  const found = findBySlug(params.sku)?.product;
   const product = found ? giftNamed(found, lt) : undefined;
   // Gift portal: short "<product> - Milestone Awards" tab titles.
   const suffix = lt === "gift" ? "Milestone Awards" : "Modern Niagara Apparel";

@@ -86,7 +86,7 @@ export function swatchOrder(colors: readonly string[]): string[] {
 // HVAC rule in lib/hvac.ts, shared with the layout's menu drawer.
 export { ELECTRICAL_SKUS, isSkuInLineup } from "../../lib/lineup";
 import { KIT_MODE, ELECTRICAL_SKUS, ELECTRICAL_SKU_SET, hidesPrices, isGiftOnly, portalCatKey, giftNamed } from "../../lib/lineup";
-import { isHiVisColor, FRAME_COLORS, thumbFor } from "../../routes/apparel/products";
+import { isHiVisColor, FRAME_COLORS, thumbFor, productPath } from "../../routes/apparel/products";
 import { KitBuilder, ElectricalBrandPanel } from "../kit-panel/kit-panel";
 // KIT_MODE (lib/lineup.ts): true = the old fixed-kit order form (KitBuilder);
 // false = ordinary product cards, any quantity.
@@ -305,7 +305,7 @@ const ProductCard = component$<{ item: Product; sku: string; index: number }>(({
   // otherwise the logo jumps to the new position over a still-loading image.
   const shownColor = useSignal("");
   const goToPdp = $(() =>
-    nav(`/${sku}/${activeColor.value ? `?c=${encodeURIComponent(activeColor.value)}` : ""}`),
+    nav(`${productPath(sku, activeColor.value)}${activeColor.value ? `?c=${encodeURIComponent(activeColor.value)}` : ""}`),
   );
   // Logo-overlay products (FootJoy / Travis Mathew): the card shows the SAME live
   // chest-logo overlay as the PDP's front view, so the placement is visible on the
@@ -721,7 +721,7 @@ const ProductCard = component$<{ item: Product; sku: string; index: number }>(({
           // kit's contents (same size/colour as the sizes text).
           <div class="product-card__color-size-row">
             <span class="product-card__sizes product-card__kit-items">
-              {item.details.split(",").map((it, i) => (
+              {item.details.replace(/ \| /g, " · ").split(",").map((it, i) => (
                 <span key={i}>{it.trim()}</span>
               ))}
             </span>
@@ -747,11 +747,11 @@ const ProductCard = component$<{ item: Product; sku: string; index: number }>(({
               // Every portal on phones: only 3 dots (CSS hides the 4th + 5th), so
               // the "+" chip also shows when there are 4-5 colours there.
               const svc = true;
-              const dotEl = (c: string) => (
+              const dotEl = (c: string, chip?: string) => (
                     <span
                       key={c}
-                      class={`product-card__color-dot${c.toLowerCase() === "#ffffff" ? " product-card__color-dot--white" : ""}${activeColor.value === c ? " active" : ""}`}
-                      style={{ background: c }}
+                      class={`product-card__color-dot${c.toLowerCase() === "#ffffff" ? " product-card__color-dot--white" : ""}${activeColor.value === c || (FRAME_COLORS[item.sku] && !activeColor.value && c === all[0]) ? " active" : ""}${chip ? " product-card__color-dot--chip" : ""}`}
+                      style={chip ? undefined : { background: c }}
                       role="button"
                       aria-label={c.startsWith("#") ? colorName(c, locale.value) : c}
                       // Declarative stop: Qwik runs onClick$ lazily/async, so an
@@ -782,29 +782,28 @@ const ProductCard = component$<{ item: Product; sku: string; index: number }>(({
                         shownColor.value = c; // drives the logo card image
                         activeImg.value = src;
                       }}
-                    />
+                    >{chip}</span>
               );
               // Option swatches that aren't the product's colour (TruFlex lenses):
-              // the frame colour keeps the left corner, the options go to the right.
+              // the lens options sit on the left, the frame colour on the right, each labelled.
               const frame = FRAME_COLORS[item.sku];
               if (frame) {
                 const optName = (c: string) => (c.startsWith("#") ? colorName(c, locale.value) : c);
                 return (
                   <>
-                    <div class="product-card__colors product-card__colors--svc product-card__colors--frame">
-                      <span class="product-card__color-dot" style={{ background: frame }} />
-                      <span class="product-card__color-name">{colorName(frame, locale.value)}</span>
-                    </div>
                     <div class="product-card__colors product-card__colors--options">
-                      {all.map(dotEl)}
-                      <span class="product-card__option-name">{hoverColorName.value || optName(activeColor.value || all[0])}</span>
+                      {all.map((c) => dotEl(c))}
+                      <span class="product-card__color-name">{hoverColorName.value || optName(activeColor.value || all[0])}</span>
+                    </div>
+                    <div class="product-card__colors product-card__colors--svc product-card__colors--frame">
+                      <span class="product-card__color-name">{locale.value === "fr" ? <><span class="product-card__frame-word">Monture </span>{colorName(frame, locale.value).toLowerCase()}</> : <>{colorName(frame, locale.value)}<span class="product-card__frame-word"> Frame</span></>}</span>
                     </div>
                   </>
                 );
               }
               return visible.length > 0 ? (
                 <div class={`product-card__colors${svc ? " product-card__colors--svc" : ""}`}>
-                  {dots.map(dotEl)}
+                  {dots.map((c) => dotEl(c))}
                   {(extra > 0 || (svc && all.length > 3)) && (
                     <span class={`product-card__color-more${extra > 0 ? "" : all.length > 4 ? " product-card__color-more--phone product-card__color-more--tab" : " product-card__color-more--phone"}`} aria-label="More colours">+</span>
                   )}
@@ -1406,6 +1405,10 @@ export const ProductCatalog = component$<{ class?: string }>(({ "class": cls }) 
           // buttons and form controls keep their own behaviour.
           if (loginType.value !== "electrical" || !isPdp.value) return;
           const t = e.target as HTMLElement;
+          // A catalog card's own click opens the product; by the time that click
+          // bubbles here the route has already changed, so never treat it (or a
+          // click on anything no longer in the page) as "back to the catalog".
+          if (!t.isConnected || t.closest(".product-card, .kit-card")) return;
           if (t.closest("a, button, select, input, textarea, label, .product-image-row, .product-modal__details")) return;
           nav("/");
         }}

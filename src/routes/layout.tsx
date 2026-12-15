@@ -17,7 +17,7 @@ import { createClient } from "@libsql/client";
 import { LocaleContext, t } from "../i18n";
 import { SecondaryBarContext } from "../context/secondary-bar";
 import type { Locale, TranslationKey } from "../i18n";
-import { allProducts, colorName, categoryLabel } from "./apparel/products";
+import { allProducts, colorName, categoryLabel, productPath, findBySlug } from "./apparel/products";
 import { getGiftCard, giftContribution, deductGiftCard, isDemoGiftCode } from "../lib/giftcards";
 import { sortColorsWhiteLast } from "./apparel/utils";
 import { CATEGORY_ICONS } from "../lib/categories";
@@ -1788,7 +1788,7 @@ export default component$(() => {
                 // initial value is recomputed per open. Collapses to the tab-bar
                 // category: footwear SKUs map to the "Footwear" section.
                 const pdpSku = loc.url.pathname.replace(/^\/+|\/+$/g, "");
-                const pdpProduct = pdpSku ? allProducts.find((p) => p.sku === pdpSku) : undefined;
+                const pdpProduct = pdpSku ? findBySlug(pdpSku)?.product : undefined;
                 const pdpTabCat = pdpProduct
                   ? (pdpProduct.category === "Safety Boots" || pdpProduct.category === "Safety Shoes"
                       ? "Footwear"
@@ -1832,7 +1832,7 @@ export default component$(() => {
                             {items.length === 0 ? (
                               <span class="nav-drawer__cat-empty">—</span>
                             ) : items.map((p) => (
-                              <a key={p.sku} href={`/${p.sku}/`} class="nav-drawer__cat-item" onClick$={() => (menuOpen.value = false)}>
+                              <a key={p.sku} href={productPath(p.sku)} class="nav-drawer__cat-item" onClick$={() => (menuOpen.value = false)}>
                                 <img src={p.img} alt="" width="24" height="24" class="nav-drawer__cat-item-img" loading="lazy" decoding="async" />
                                 <span class="nav-drawer__cat-item-name">{menuItemName(p.name, p.colors)}</span>
                                 {p.colors && p.colors.length > 0 && (
@@ -1867,17 +1867,13 @@ export default component$(() => {
         <Slot />
       </main>
 
-      {/* Phones + tablets (no branding panel there): a real footer — lockup,
-          what the site is, contact and the language switch. CSS shows it at
+      {/* Phones + tablets (no branding panel there): a slim footer band like
+          mn2's — contact address and the language switch. CSS shows it at
           ≤1024px only; the thin blue stripe below it is the old footer. */}
       {loginType.value === "electrical" && (
         <div class="mnk-foot" role="contentinfo">
-          <div class="mnk-foot__brand">
-            <img src="/logos/mn-logo-dark.png" width="496" height="169" alt="Modern Niagara" loading="lazy" decoding="async" />
-            <span>{locale.value === "fr" ? "Équipement de sécurité" : "Safety Gear"}</span>
-          </div>
           <div class="mnk-foot__contact">
-            <span class="mnk-foot__label">Contact</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
             <a href="mailto:info@modernniagaraapparel.ca">info@modernniagaraapparel.ca</a>
           </div>
           <button type="button" class="mnk-foot__locale" onClick$={toggleLocale} aria-label={locale.value === "en" ? "Français" : "English"}>
@@ -2039,7 +2035,7 @@ export default component$(() => {
                             <div class="cart-table__product-row">
                             <img src={item.img} alt={item.name} width="40" height="30" class="cart-table__img" />
                             <div>
-                            <Link href={item.sku ? `/${item.sku}/` : "/"} class="cart-table__name-link">{stripColorSuffix(item.name)}</Link>
+                            <Link href={item.sku ? productPath(item.sku, item.color) : "/"} class="cart-table__name-link">{stripColorSuffix(item.name)}</Link>
                             <div class="cart-table__meta">
                               {item.color && item.color.startsWith("#") && <span class="cart-table__swatch" style={{ background: item.color }} aria-hidden="true" />}
                               <span>{item.color ? `${item.color.startsWith("#") ? colorName(item.color, locale.value) : item.color} / ` : ""}{item.size}</span>

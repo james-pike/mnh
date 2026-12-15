@@ -14,7 +14,7 @@ import { Link, useNavigate, useLocation } from "@builder.io/qwik-city";
 import type { DocumentHead } from "@builder.io/qwik-city";
 import { Modal, Collapsible } from "@qwik-ui/headless";
 import { LocaleContext, t } from "../../i18n";
-import { colorName } from "../apparel/products";
+import { colorName, productPath } from "../apparel/products";
 import { LoginTypeContext, useSubmitOrder, checkGiftCardBalance, useAuthCheck } from "../layout";
 import { KIT_MODE, hidesPrices, poOptional, kitMissing, fixedQtyFor, ELECTRICAL_SHIP_TO, ELECTRICAL_SUMMARY_ORDER } from "../../lib/lineup";
 import { ElectricalBrandPanel } from "../../components/kit-panel/kit-panel";
@@ -562,9 +562,9 @@ export default component$(() => {
                       ? [...cart.items].sort((a: any, b: any) => ELECTRICAL_SUMMARY_ORDER.indexOf(a.sku) - ELECTRICAL_SUMMARY_ORDER.indexOf(b.sku))
                       : cart.items).map((item, i) => !(KIT_MODE && loginType.value === "electrical") ? (
                       <div key={`${item.name}-${item.size}-${item.color}`} class="cart-drawer__summary-item gift-line">
-                        <Link href={item.sku ? `/${item.sku}/` : "/"} class="gift-line__img"><img src={item.img} alt="" width="56" height="56" /></Link>
+                        <Link href={item.sku ? productPath(item.sku, item.color) : "/"} class="gift-line__img"><img src={item.img} alt="" width="56" height="56" /></Link>
                         <div class="gift-line__main">
-                          <Link href={item.sku ? `/${item.sku}/` : "/"} class="gift-line__name">{stripColorSuffix(item.name)}</Link>
+                          <Link href={item.sku ? productPath(item.sku, item.color) : "/"} class="gift-line__name">{stripColorSuffix(item.name)}</Link>
                           <div class="gift-line__meta">
                             {item.color && item.color.startsWith("#") && <span class="cart-drawer__summary-swatch" style={{ background: item.color }} aria-hidden="true" />}
                             {[item.color ? (item.color.startsWith("#") ? colorName(item.color, locale.value) : item.color) : "", item.size || ""].filter(Boolean).join(" / ")}
